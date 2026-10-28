@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/*
+ * Brand tokens. The default Tailwind palette is reset so only brand
+ * colors exist as utilities (bg-lime, text-blue, bg-black, ...).
+ */
+@theme {
+  --color-*: initial;
+  --color-lime: #8cff00;
+  --color-blue: #0051ff;
+  --color-black: #090909;
+  --color-white: #ffffff;
+  --color-canvas: #fafaf8;
+  --color-muted: #666666; /* 5.5:1 on canvas, 5.7:1 on white */
+  --color-muted-dark: #a3a3a3; /* 7.9:1 on black */
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Fluid type scale */
+  --text-display: clamp(3rem, 1.6rem + 7vw, 9.5rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.045em;
+  --text-h1: clamp(2.5rem, 1.8rem + 3.5vw, 5rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h2: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.015em;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.08em;
+
+  /* Motion easing, mirrored in src/lib/motion/tokens.ts */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+/* Semantic tokens resolved per section theme */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-link: var(--link);
+  --color-line: var(--line);
+  --color-focus: var(--focus);
+}
+
+:root {
+  --duration-micro: 180ms;
+  --duration-short: 260ms;
+  --duration-reveal: 650ms;
+  --duration-transition: 750ms;
+  --header-height: 4rem;
+}
+
+:root,
+[data-theme="canvas"] {
+  --surface: var(--color-canvas);
+  --fg: var(--color-black);
+  --fg-muted: var(--color-muted);
+  --link: var(--color-blue);
+  --line: rgb(9 9 9 / 0.12);
+  --focus: var(--color-blue);
+}
+
+[data-theme="white"] {
+  --surface: var(--color-white);
+  --fg: var(--color-black);
+  --fg-muted: var(--color-muted);
+  --link: var(--color-blue);
+  --line: rgb(9 9 9 / 0.12);
+  --focus: var(--color-blue);
+}
+
+/* Blue fails body-text contrast on black (3.4:1); dark links use lime. */
+[data-theme="dark"] {
+  --surface: var(--color-black);
+  --fg: var(--color-white);
+  --fg-muted: var(--color-muted-dark);
+  --link: var(--color-lime);
+  --line: rgb(255 255 255 / 0.14);
+  --focus: var(--color-lime);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: var(--header-height);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-black);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-black);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
