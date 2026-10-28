@@ -21,6 +21,10 @@
   --text-display: clamp(3rem, 1.6rem + 7vw, 9.5rem);
   --text-display--line-height: 0.92;
   --text-display--letter-spacing: -0.045em;
+  /* Hero headline: BUILDING fits one line from 320px up; svh cap keeps CTAs above the fold. */
+  --text-hero: clamp(3.25rem, min(0.5rem + 12.5vw, 18svh), 13rem);
+  --text-hero--line-height: 0.88;
+  --text-hero--letter-spacing: -0.05em;
   --text-h1: clamp(2.5rem, 1.8rem + 3.5vw, 5rem);
   --text-h1--line-height: 1;
   --text-h1--letter-spacing: -0.035em;
@@ -118,4 +122,26 @@
       scroll-behavior: smooth;
     }
   }
+}
+
+/*
+ * Hero entrance start states. Applied only while `html.motion-ok` is set by the
+ * pre-paint script in layout.tsx (JS on, motion allowed). Without JS, with reduced
+ * motion, or if hydration is late (script fallback timer), content stays visible.
+ * Motion's inline end styles override these rules once the entrance runs.
+ */
+.motion-ok [data-reveal="eyebrow"],
+.motion-ok [data-reveal="support"],
+.motion-ok [data-reveal="cta"],
+.motion-ok [data-reveal="cue"] {
+  opacity: 0;
+}
+
+.motion-ok [data-reveal="word"],
+.motion-ok [data-reveal="accent-word"] {
+  transform: translateY(110%);
+}
+
+.motion-ok [data-reveal="highlight"] {
+  transform: scaleX(0);
 }

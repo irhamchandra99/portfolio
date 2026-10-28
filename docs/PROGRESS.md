@@ -1,6 +1,6 @@
 # Implementation Handoff Log
 
-**Current phase:** Phase 1 complete — awaiting approval for Phase 2
+**Current phase:** Phase 2 complete — awaiting approval for Phase 3
 **Updated:** 2026-10-28
 
 ## Locked decisions
@@ -11,7 +11,7 @@ Approved in Phase 1: git repo, Next.js 16 App Router + TypeScript, Tailwind v4, 
 3 main sticky-stack project cards plus smaller grid; black contact section; exact featured project order; inclusion of `omnioracle`.
 
 ## Implementation status
-Phase 1 foundation built: tokens, shell, base components, motion provider, typed content schema, design-system preview page. No final sections. Project data intentionally empty.
+Phase 1 foundation committed (`553bc67`). Phase 2 Hero built (uncommitted): kinetic entrance, magnetic CTAs, scroll exit. Design-system preview moved to `/design-system` (noindex). Other sections remain placeholders. Project data intentionally empty.
 
 ---
 
@@ -89,3 +89,38 @@ Phase 1 — design system + shell, after explicit approval.
   - **Not done:** visual screenshot, real device / viewport QA, keyboard walkthrough in a browser (Claude in Chrome not connected this session).
 - **Blockers:** none for Phase 2.
 - **Next:** Phase 2 — Hero and signature motion, after approval.
+
+---
+
+### Phase 2 — 2026-10-28
+- **Pre-checks:** Phase 1 lint/typecheck/build re-run, all pass. Repo had no commits; created initial commit `553bc67` "chore: Phase 1 foundation" with existing git identity (`irhamchandra99-crypto`). Phase 2 work is left uncommitted for review.
+- **Files created:**
+  - `src/components/sections/hero/Hero.tsx` (server): full hero markup, all text in server HTML.
+  - `src/components/sections/hero/HeroStage.tsx` (client): `HeroStage` (entrance sequence + scroll progress context) and `ParallaxLayer`.
+  - `src/components/motion/MagneticButton.tsx` (client): wraps `Button` with magnetic offset.
+  - `src/lib/motion/useMagnetic.ts`: reusable spring-follow hook.
+  - `src/app/design-system/page.tsx`: Phase 1 preview moved off the homepage, `robots: noindex`, not linked.
+- **Files modified:**
+  - `src/app/page.tsx`: Hero + placeholder anchor sections (`#work` … `#contact`).
+  - `src/app/layout.tsx`: pre-paint inline script, `suppressHydrationWarning` on `<html>`.
+  - `src/app/globals.css`: `--text-hero` token; `.motion-ok [data-reveal]` start states.
+- **Hero design:** canvas section, wide container, Swiss rules (hairline borders top/bottom), mono eyebrow with blue dot, decorative "(01) Index". Headline `text-hero` = `clamp(3.25rem, min(0.5rem + 12.5vw, 18svh), 13rem)`, line-height 0.88, tracking -0.05em: width-driven on phones, height-capped on laptops so CTAs stay above the fold. "FOR THE" indented on md+. "WEB." in blue (5.8:1). "EXPLORING WEB3." is black text on a lime fill (15.6:1; lime never used as text); sits beside "WEB." on md+, below it on mobile. Headline source text is title case, uppercased by CSS so screen readers read words normally. Supporting copy, Explore Work (`/#work`, primary lime) and GitHub (secondary, new tab with sr-only notice), decorative vertical scroll cue (lg+, `aria-hidden`, static, no loop). No CV button.
+- **Animation behaviors:**
+  - Entrance (`useAnimate` sequence, Motion 14.7.1): eyebrow fade/rise → headline words slide up inside per-word masks, stagger 0.08s (0.05s and shorter durations under 768px) → lime fill wipes in (`scaleX`, origin left) → "Exploring Web3." rises → supporting text → CTAs staggered → scroll cue. Only transform/opacity. Ease-out-expo, no bounce, no loops, no character scrambling.
+  - Visibility safety: start states apply only under `html.motion-ok`, added by a pre-paint script when `prefers-reduced-motion: no-preference`. If the app has not hydrated within 2.5s the script removes the class, so text never stays hidden on slow JS. No JS / reduced motion: content renders final state immediately. Verified: server HTML has 0 inline `opacity:0`.
+  - Magnetic CTAs: static hit-area span, button follows pointer (strength 0.3, clamped ±10px, `spring.magnetic`), label travels 0.4× further for depth. Mouse only (`(hover: hover) and (pointer: fine)` + `pointerType === "mouse"`), off for reduced motion, resets on leave/unmount. Arrow icons nudge on hover and on `:focus-visible`.
+  - Scroll exit: `useScroll` on the hero (`start start` → `end start`). Headline layer rises an extra 140px and fades to 0.2; support/CTA row rises 60px and fades to 0.1 by 90% progress. Native scroll untouched; reversible; zeroed for reduced motion. No dark curtain (Phase 3/6).
+  - Cleanup: entrance controls stopped on unmount; magnetic listeners removed and values reset.
+- **Checks run / outcomes:**
+  - `npm run lint` — pass. `npm run typecheck` — pass. `npm run build` — pass (`/`, `/_not-found`, `/design-system` static).
+  - `next start` + HTML: one `h1` ("Building For the Web. Exploring Web3."), ids `main/work/about/journey/stack/contact/hero-title` present, hrefs only `#main`, `/`, `/#work|about|journey|stack|contact`, `https://github.com/irhamchandra99` (HTTP 200). `/design-system` 200.
+  - Browser QA via headless Chrome driven over CDP (scratch script, not in repo): viewports 1440×900, 1024×768, 768×1024, 390×844, 320×640 — no horizontal overflow, all reveal targets settled after entrance, hero fits viewport with CTAs visible, no console errors/exceptions. Reduced-motion emulation (1440, 390): `motion-ok` not set, content visible immediately. JS disabled: full hero visible. Scroll 450px: headline translate ≈ -64px, fades as designed. Keyboard Tab order: skip link → nav → GitHub → Explore Work → GitHub; focus ring visible, arrow nudges on focus.
+  - **Bug found and fixed:** a double-quoted string inside a CSS comment in `@theme` made Tailwind v4 silently drop the following `--text-hero` token. Keep quotes out of `@theme` comments.
+  - **Not done:** real touch devices, Safari/Firefox, real slow-network throttling, magnetic feel under a real mouse (headless cannot judge feel), screen reader pass.
+- **Known limitations / risks:**
+  - Entrance CTAs are focusable while still fading in (~1.5s window).
+  - Pre-paint inline script will need a nonce/hash if a strict CSP is added later.
+  - Remounting the hero via client navigation (future case-study back links) replays the entrance; revisit in Phase 4.
+  - Very short landscape phones (< ~500px tall): headline is height-capped but the fold may still need scrolling for CTAs.
+- **Phase 3 readiness:** `#work` anchor exists as dark placeholder directly after the hero; `ParallaxLayer`/scroll context pattern and `useMagnetic` are reusable. Owner decisions still open: featured 3 projects, `omnioracle`, per-project contribution.
+- **Next:** Phase 3 — Work showcase (incl. Hero→Work dark curtain), after approval.

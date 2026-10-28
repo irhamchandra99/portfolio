@@ -38,9 +38,23 @@ export const viewport: Viewport = {
   themeColor: "#fafaf8",
 };
 
+/**
+ * Runs before first paint. Opts into the hero entrance only when motion is allowed,
+ * and drops the opt-in if the app has not hydrated within 2.5s so text never stays hidden.
+ */
+const motionScript = `(function(){try{var d=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;d.classList.add("motion-ok");setTimeout(function(){if(!d.hasAttribute("data-hero-started"))d.classList.remove("motion-ok")},2500)}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      // The pre-paint script adds a class and attribute React does not render.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <SkipLink />
         <MotionProvider>
