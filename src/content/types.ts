@@ -3,53 +3,114 @@ import type { StaticImageData } from "next/image";
 /** Implementation status. Never upgrade a status without evidence. */
 export type ProjectStatus = "shipped" | "in-progress" | "prototype" | "planned";
 
-/** Event recognition. "participant" is never presented as a win. */
-export type Recognition = {
-  event: string;
-  result: "winner" | "finalist" | "top-10" | "participant";
+/**
+ * Event the project was built for. `result` is shown only for verified outcomes;
+ * "participant" is never presented as a win.
+ */
+export type ProjectEvent = {
+  name: string;
   year?: number;
+  /** Track or category, as stated in the project's own repository. */
+  track?: string;
+  result?: "winner" | "finalist" | "top-10" | "participant";
 };
-
-export type ProjectCategory = "web" | "web3" | "ai" | "fullstack";
 
 export type ProjectImage = {
-  src: StaticImageData | string;
+  src: StaticImageData;
   alt: string;
-  width?: number;
-  height?: number;
-  /** "placeholder" must be visibly labeled in the UI. */
-  kind: "screenshot" | "mockup" | "diagram" | "placeholder";
+  /** Visible caption. Use it to say what the image is and when it was captured. */
+  caption?: string;
+  /** Where the image came from, for the asset log. Not rendered. */
+  source: string;
 };
 
-/** Only URLs that were opened and confirmed to work. Missing links hide their CTA. */
-export type ProjectLinks = {
-  repo?: string;
-  demo?: string;
+/**
+ * A file or folder in the project's repository that backs a claim.
+ * `path` is repo-relative; a trailing "/" marks a folder.
+ */
+export type EvidenceRef = {
+  path: string;
+  /** Optional symbol or detail shown after the path, e.g. "getRequiredETH()". */
+  detail?: string;
 };
 
-/** Every block is optional; empty blocks are not rendered. */
+/** One step of the "How it works" sequence, in execution order. */
+export type FlowStep = {
+  title: string;
+  /** Who or what performs the step, e.g. "Client", "Chainlink DON". */
+  actor: string;
+  body: string;
+};
+
+export type CaseStudyFeature = {
+  name: string;
+  body: string;
+  evidence: EvidenceRef[];
+};
+
+export type StackGroup = {
+  label: string;
+  items: string[];
+};
+
+/** A technical decision as it appears in the code or the project's own docs. */
+export type CaseStudyDecision = {
+  title: string;
+  body: string;
+  /** Known cost or limit of the decision. Omit rather than guess. */
+  tradeoff?: string;
+  evidence?: EvidenceRef[];
+};
+
+/**
+ * Case study content. Every value comes from the repository, the live deployment
+ * or a public chain; unknown facts (personal role, results, dates) are left out.
+ */
 export type CaseStudy = {
-  problem?: string;
-  approach?: string;
-  solution?: string;
-  contribution?: string[];
-  outcomes?: string[];
-  learnings?: string[];
+  /** One specific sentence that says what the project does. */
+  headline: string;
+  overview: {
+    what: string;
+    problem: string;
+    audience: string;
+    approach: string;
+  };
+  flow: {
+    intro: string;
+    steps: FlowStep[];
+  };
+  features: CaseStudyFeature[];
+  stack: StackGroup[];
+  decisions: CaseStudyDecision[];
+  /** Honest status and limits: testnet only, offline demo, missing tests, etc. */
+  limits: string[];
+  /** Number of contributors shown by the GitHub API. Individual roles are not published. */
+  contributors: number;
+  /** Where the work runs, e.g. "Base Sepolia testnet". Omit when unknown. */
+  network?: string;
+  gallery?: ProjectImage[];
 };
 
 export type Project = {
   slug: string;
   title: string;
+  /** One or two sentences, written only from repository evidence. */
   summary: string;
-  category: ProjectCategory;
-  status: ProjectStatus;
-  stack: string[];
-  role?: string;
-  year?: number;
-  recognition?: Recognition;
-  links: ProjectLinks;
-  heroImage?: ProjectImage;
-  gallery?: ProjectImage[];
+  /** Short display label, e.g. "AI × Web3". */
+  category: string;
+  /** Omitted when the current state could not be verified. */
+  status?: ProjectStatus;
+  /** Technologies confirmed in the source code or manifests. */
+  technologies: string[];
+  /** True when the repository shows more than one contributor. */
+  team: boolean;
+  event?: ProjectEvent;
+  /** Only URLs opened and confirmed to work. Missing links hide their CTA. */
+  repositoryUrl: string;
+  liveUrl?: string;
+  coverImage?: ProjectImage;
+  /** Verified core user flow, shown as typographic artwork when there is no cover image. */
+  flow?: string[];
   caseStudy?: CaseStudy;
   /** 1–3 = primary featured slot; undefined = secondary grid. */
   featuredRank?: number;

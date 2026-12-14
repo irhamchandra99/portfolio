@@ -30,7 +30,23 @@ export const navigation: NavItem[] = [
   { label: "Contact", href: "/#contact" },
 ];
 
-/** Canonical origin. Vercel exposes the production domain at build time. */
-export const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
+const LOCAL_URL = "http://localhost:3000";
+
+/**
+ * Canonical origin, used for metadataBase, canonical URLs, Open Graph, robots and sitemap.
+ * 1. SITE_URL, set by the owner once a domain exists (e.g. "https://example.com").
+ * 2. VERCEL_PROJECT_PRODUCTION_URL, which Vercel exposes at build time.
+ * 3. localhost, for local development only. See docs/DEPLOYMENT_CHECKLIST.md.
+ */
+function resolveSiteUrl(): string {
+  const explicit = process.env.SITE_URL?.trim();
+  if (explicit) return new URL(explicit).origin;
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercel) return `https://${vercel}`;
+  return LOCAL_URL;
+}
+
+export const siteUrl = resolveSiteUrl();
+
+/** False when no production origin is configured; robots then blocks indexing. */
+export const hasProductionUrl = siteUrl !== LOCAL_URL;

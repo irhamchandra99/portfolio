@@ -4,6 +4,20 @@
  * Brand tokens. The default Tailwind palette is reset so only brand
  * colors exist as utilities (bg-lime, text-blue, bg-black, ...).
  */
+/*
+ * Sticky project stack: only on tall-enough tablets/desktops with motion allowed.
+ * Keep in sync with STACK_QUERY in src/components/sections/work/ProjectStack.tsx.
+ * ProjectStack sets data-stack="off" on its list when a card would not fit the
+ * viewport while stuck, so no card content is ever covered by the next card.
+ */
+@custom-variant stack {
+  @media (min-width: 48rem) and (min-height: 45rem) and (prefers-reduced-motion: no-preference) {
+    &:not(:where([data-stack="off"], [data-stack="off"] *)) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --color-*: initial;
   --color-lime: #8cff00;
@@ -13,6 +27,7 @@
   --color-canvas: #fafaf8;
   --color-muted: #666666; /* 5.5:1 on canvas, 5.7:1 on white */
   --color-muted-dark: #a3a3a3; /* 7.9:1 on black */
+  --color-black-raised: #141414; /* brand black lifted for layered dark surfaces */
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -94,6 +109,17 @@
   --focus: var(--color-lime);
 }
 
+/* Project card on brand blue. White 5.8:1, 88% white (#e0eaff) 4.8:1, lime 5.4:1 on #0051ff.
+   80% white measured 4.2:1 in the Phase 7 axe run, below AA for the small eyebrow text. */
+[data-theme="blue"] {
+  --surface: var(--color-blue);
+  --fg: var(--color-white);
+  --fg-muted: rgb(255 255 255 / 0.88);
+  --link: var(--color-lime);
+  --line: rgb(255 255 255 / 0.28);
+  --focus: var(--color-lime);
+}
+
 @layer base {
   html {
     scroll-padding-top: var(--header-height);
@@ -125,7 +151,7 @@
 }
 
 /*
- * Hero entrance start states. Applied only while `html.motion-ok` is set by the
+ * Entrance start states (Hero, and InViewReveal below the fold). Applied only while `html.motion-ok` is set by the
  * pre-paint script in layout.tsx (JS on, motion allowed). Without JS, with reduced
  * motion, or if hydration is late (script fallback timer), content stays visible.
  * Motion's inline end styles override these rules once the entrance runs.
@@ -133,8 +159,14 @@
 .motion-ok [data-reveal="eyebrow"],
 .motion-ok [data-reveal="support"],
 .motion-ok [data-reveal="cta"],
-.motion-ok [data-reveal="cue"] {
+.motion-ok [data-reveal="cue"],
+.motion-ok [data-reveal="fade"] {
   opacity: 0;
+}
+
+.motion-ok [data-reveal="rise"] {
+  opacity: 0;
+  transform: translateY(2rem);
 }
 
 .motion-ok [data-reveal="word"],

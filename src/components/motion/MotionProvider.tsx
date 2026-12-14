@@ -1,7 +1,8 @@
 "use client";
 
 import { LazyMotion, MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { READY_ATTR } from "@/lib/motion/ready";
 
 const loadFeatures = () => import("@/lib/motion/features").then((mod) => mod.default);
 
@@ -11,6 +12,11 @@ const loadFeatures = () => import("@/lib/motion/features").then((mod) => mod.def
  * - LazyMotion strict: use `m.*` from "motion/react-m", never the full `motion.*` bundle.
  */
 export function MotionProvider({ children }: { children: ReactNode }) {
+  // Tells the pre-paint fallback timer in layout.tsx that the app hydrated.
+  useEffect(() => {
+    document.documentElement.setAttribute(READY_ATTR, "");
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadFeatures} strict>

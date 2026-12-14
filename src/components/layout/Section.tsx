@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
 
-export type SectionTheme = "canvas" | "white" | "dark";
+export type SectionTheme = "canvas" | "white" | "dark" | "blue";
 
 type SectionProps = ComponentPropsWithoutRef<"section"> & {
   theme?: SectionTheme;

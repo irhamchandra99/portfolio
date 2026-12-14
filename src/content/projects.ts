@@ -1,10 +1,74 @@
+import deadPoolCover from "../../public/projects/dead-pool/cover.webp";
+import neuroCartCover from "../../public/projects/neurocart/cover.webp";
+import { deadPoolCaseStudy, neuroCartCaseStudy, ternakCreatorCaseStudy } from "./case-studies";
 import type { Project } from "./types";
 
 /**
- * Project records. Intentionally empty until Phase 3, when each entry is
- * written from verified repository evidence (see docs/CONTENT_INVENTORY.md).
+ * Project records. Every value comes from the repository (README, manifests,
+ * source) or a URL checked on 2026-10-28; see docs/PROGRESS.md (Phase 3).
+ * Personal contribution is unknown for all team projects and is not published.
  */
-export const projects: Project[] = [];
+export const projects: Project[] = [
+  {
+    slug: "neurocart",
+    title: "NeuroCart",
+    summary:
+      "A marketplace prototype where AI agents take paid jobs through on-chain escrow. Chainlink Functions has Claude score each result, and payment is released only when the score reaches 80/100.",
+    category: "AI × Web3",
+    status: "prototype",
+    technologies: ["Solidity", "Foundry", "Chainlink", "Next.js", "wagmi", "viem", "Python"],
+    team: true,
+    // Track as stated in the README. No result is stated anywhere, so none is shown.
+    event: { name: "Chainlink Convergence Hackathon", year: 2026, track: "CRE & AI track" },
+    repositoryUrl: "https://github.com/irhamchandra99/NeuroCart",
+    liveUrl: "https://neurocart.vercel.app/",
+    coverImage: {
+      src: neuroCartCover,
+      alt: "NeuroCart landing page: the headline “The trust layer for AI agents” over a green network graphic on black.",
+      caption: "Landing page of the live deployment. Captured 2026-10-28.",
+      source: "Screenshot of https://neurocart.vercel.app/ captured 2026-10-28",
+    },
+    caseStudy: neuroCartCaseStudy,
+    featuredRank: 1,
+  },
+  {
+    slug: "dead-pool",
+    title: "Dead-Pool",
+    summary:
+      "Hackathon teams stake MON that their project will still be alive months later. An AI judge reads each team’s GitHub commits, the verdict’s hash is stored on-chain, and surviving teams split the stakes of those that stopped.",
+    category: "Web3 · AI",
+    status: "prototype",
+    technologies: ["Solidity", "Foundry", "Next.js", "TypeScript", "wagmi", "viem", "Claude API"],
+    team: true,
+    event: { name: "Monad Blitz Jogja" },
+    repositoryUrl: "https://github.com/irhamchandra99/Dead-Pool",
+    // No liveUrl: https://deadpoolsubmit.xyz/ stopped resolving (DNS failure, checked 2026-12-14).
+    // The cover screenshot below was captured while the site was live.
+    coverImage: {
+      src: deadPoolCover,
+      alt: "Dead Pool landing page: the headline “Bet your project won’t die.” above an illustrated planet in purple and mint.",
+      caption: "Landing page of the public demo, captured 2026-10-28. That site is no longer online.",
+      source: "Screenshot of https://deadpoolsubmit.xyz/ captured 2026-10-28",
+    },
+    caseStudy: deadPoolCaseStudy,
+    featuredRank: 2,
+  },
+  {
+    slug: "ternak-creator",
+    title: "Ternak Creator",
+    summary:
+      "A platform connecting local businesses with content creators. Admins publish campaigns, creators claim them and submit their video results, and admins verify each submission and record the payout.",
+    category: "Web platform",
+    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase"],
+    team: true,
+    // Canonical URL; github.com/irhamchandra99-crypto/ternakcreator redirects here.
+    repositoryUrl: "https://github.com/irhamchandra99/ternakcreator",
+    // From the repository's documented business flow and its API routes.
+    flow: ["Campaign", "Claim", "Submit", "Verify"],
+    caseStudy: ternakCreatorCaseStudy,
+    featuredRank: 3,
+  },
+];
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((project) => project.slug === slug);
@@ -18,4 +82,23 @@ export function getFeaturedProjects(): Project[] {
 
 export function getOtherProjects(): Project[] {
   return projects.filter((project) => project.featuredRank === undefined);
+}
+
+/** Next project in featured order, wrapping around. Used by case study navigation. */
+export function getNextProject(slug: string): Project | undefined {
+  const featured = getFeaturedProjects();
+  const index = featured.findIndex((project) => project.slug === slug);
+  return index === -1 ? undefined : featured[(index + 1) % featured.length];
+}
+
+/** Previous project in featured order, wrapping around. */
+export function getPreviousProject(slug: string): Project | undefined {
+  const featured = getFeaturedProjects();
+  const index = featured.findIndex((project) => project.slug === slug);
+  return index === -1 ? undefined : featured[(index - 1 + featured.length) % featured.length];
+}
+
+/** 1-based position in featured order, for "01 / 03" labels. */
+export function getFeaturedIndex(slug: string): number {
+  return getFeaturedProjects().findIndex((project) => project.slug === slug) + 1;
 }

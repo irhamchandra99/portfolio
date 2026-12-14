@@ -32,6 +32,11 @@ export const metadata: Metadata = {
     description: site.description,
     locale: "en_US",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+  },
 };
 
 export const viewport: Viewport = {
@@ -39,10 +44,10 @@ export const viewport: Viewport = {
 };
 
 /**
- * Runs before first paint. Opts into the hero entrance only when motion is allowed,
+ * Runs before first paint. Opts into entrance animations only when motion is allowed,
  * and drops the opt-in if the app has not hydrated within 2.5s so text never stays hidden.
  */
-const motionScript = `(function(){try{var d=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;d.classList.add("motion-ok");setTimeout(function(){if(!d.hasAttribute("data-hero-started"))d.classList.remove("motion-ok")},2500)}catch(e){}})();`;
+const motionScript = `(function(){try{var d=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;d.classList.add("motion-ok");setTimeout(function(){if(!d.hasAttribute("data-motion-ready"))d.classList.remove("motion-ok")},2500)}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

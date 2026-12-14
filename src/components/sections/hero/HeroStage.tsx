@@ -11,13 +11,10 @@ import {
 } from "motion/react";
 import * as m from "motion/react-m";
 import { createContext, useContext, useEffect, type ComponentPropsWithoutRef, type RefObject } from "react";
+import { canAnimateEntrance } from "@/lib/motion/ready";
 import { duration, ease } from "@/lib/motion/tokens";
 
 const HeroScrollContext = createContext<MotionValue<number> | null>(null);
-
-/** Set by the inline script in layout.tsx when the entrance may hide content first. */
-const MOTION_CLASS = "motion-ok";
-const STARTED_ATTR = "data-hero-started";
 
 function entranceSequence(compact: boolean): AnimationSequence {
   const wordStagger = compact ? 0.05 : 0.08;
@@ -53,10 +50,8 @@ export function HeroStage({ children, ...props }: ComponentPropsWithoutRef<"sect
   });
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute(STARTED_ATTR, "");
     // No class: reduced motion, no-JS fallback already fired, or script blocked. Content is visible as-is.
-    if (!root.classList.contains(MOTION_CLASS)) return;
+    if (!canAnimateEntrance()) return;
 
     const compact = window.matchMedia("(max-width: 767px)").matches;
     const controls = animate(entranceSequence(compact));
@@ -89,4 +84,25 @@ export function ParallaxLayer({ distance, fadeTo = 1, fadeEnd = 1, style, ...pro
   const opacity = useTransform(progress, [0, fadeEnd], [1, reduce ? 1 : fadeTo]);
 
   return <m.div style={{ ...style, y, opacity }} {...(props as ComponentPropsWithoutRef<typeof m.div>)} />;
+}
+
+/**
+ * Hero → Work dark curtain. A black layer grows up from the hero's bottom edge,
+ * which meets the black Work section, so the dark region appears to rise faster
+ * than the page scrolls. It overlaps the Work edge by 2px so no sub-pixel seam shows.
+ * scaleY only (compositor-friendly); stays at 0 for reduced motion.
+ */
+export function HeroCurtain() {
+  const progress = useContext(HeroScrollContext);
+  if (!progress) throw new Error("HeroCurtain must be rendered inside HeroStage");
+  const reduce = useReducedMotion();
+  const scaleY = useTransform(progress, [0.05, 0.75], [0, reduce ? 0 : 1]);
+
+  return (
+    <m.div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 top-0 -bottom-0.5 z-10 origin-bottom bg-black"
+      style={{ scaleY }}
+    />
+  );
 }

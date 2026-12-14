@@ -1,8 +1,9 @@
 import { Container } from "@/components/layout/Container";
 import { MagneticButton } from "@/components/motion/MagneticButton";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
-import { HeroStage, ParallaxLayer } from "./HeroStage";
+import { HeroCurtain, HeroStage, ParallaxLayer } from "./HeroStage";
 
 /**
  * Typography-dominant hero. Fully server-rendered: every word is in the HTML and
@@ -25,28 +26,6 @@ function Line({ words, className, wordClassName }: { words: string[]; className?
         </span>
       ))}{" "}
     </span>
-  );
-}
-
-function ArrowIcon({ direction }: { direction: "down" | "up-right" }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 16 16"
-      className={cn(
-        "size-4 transition-transform duration-(--duration-short) ease-out-expo",
-        direction === "down"
-          ? "group-hover:translate-y-0.5 group-focus-visible:translate-y-0.5"
-          : "group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5",
-      )}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {direction === "down" ? <path d="M8 2.5v11m0 0 4.5-4.5M8 13.5 3.5 9" /> : <path d="M4.5 11.5l7-7m0 0H5.5m6 0v6" />}
-    </svg>
   );
 }
 
@@ -125,6 +104,7 @@ export function Hero() {
           </div>
         </ParallaxLayer>
       </Container>
+      <HeroCurtain />
     </HeroStage>
   );
 }
