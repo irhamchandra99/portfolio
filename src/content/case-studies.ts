@@ -1,5 +1,6 @@
 import neuroCartAgents from "../../public/projects/neurocart/agents.webp";
 import neuroCartJobs from "../../public/projects/neurocart/jobs.webp";
+import teraVerify from "../../public/projects/tera/verify.webp";
 import type { CaseStudy } from "./types";
 
 /**
@@ -408,5 +409,161 @@ export const ternakCreatorCaseStudy: CaseStudy = {
     "No automated test suite in the repository.",
     "No public deployment could be verified: the address in the repository settings returns 404, so no live link is shown.",
     "No product screenshots are published yet. The images in the repository are mock-ups of unknown origin and are not used here.",
+  ],
+};
+
+/**
+ * Tera. Sources: repository at 0f97b9f (CLAUDE.md, docs/SPEC.md, docs/TASKS.md,
+ * docs/DEPLOYMENTS.md, source), Sepolia contract reads via Blockscout, the live site,
+ * and `forge test` run locally on 2026-12-14 (26 passed). Role stated by the owner.
+ */
+export const teraCaseStudy: CaseStudy = {
+  headline:
+    "Bookkeeping for small businesses whose monthly reports can be checked by whoever receives them: each report's data and PDF fingerprints are sealed on Sepolia.",
+  contributors: 2,
+  network: "Sepolia testnet",
+  overview: {
+    what: "Tera is a web app for small-business (UMKM) bookkeeping. Owners record income, expenses and owner withdrawals; Tera turns a month into a PDF report and seals it, so a partner, lender or bank can check that the report is the one that was sealed.",
+    problem:
+      "A small business usually shows its books as a spreadsheet or a PDF, and the reader has no way to tell whether it was edited afterwards. Tera makes later changes detectable. It does not, and does not claim to, prove that the original entries were true.",
+    audience:
+      "Business owners, who keep the books and seal each month, and the people they share a report with, who verify it on a public page without an account.",
+    approach:
+      "Next.js route handlers on Supabase (Postgres, Auth, Storage, Row Level Security). Report data is hashed with SHA-256 by one deterministic module; the data hash and the PDF's file hash go to a minimal Solidity registry on Sepolia. Only hashes reach the chain, never business data.",
+  },
+  flow: {
+    intro:
+      "The seal and verification path as specified in docs/SPEC.md and implemented in lib/seal and lib/verify. Each step runs on the server unless marked otherwise.",
+    steps: [
+      {
+        title: "Record",
+        actor: "Owner",
+        body: "Adds income, expenses (with a cost category) and owner withdrawals. Database triggers fill the timestamp on the server and write every change to an append-only audit log.",
+      },
+      {
+        title: "Lock",
+        actor: "Server",
+        body: "Sealing a month first creates a pending report under a Postgres advisory lock. From that moment the database refuses any change to that month's transactions.",
+      },
+      {
+        title: "Hash",
+        actor: "Server",
+        body: "Builds a daily hash chain over the month's canonical transactions and derives the report's dataHash, then checks that the data did not change while it was being processed.",
+      },
+      {
+        title: "PDF",
+        actor: "Server",
+        body: "Generates the PDF once, with the document ID, a QR code to the verification page and the printed dataHash, stores it, and hashes its bytes into the fileHash.",
+      },
+      {
+        title: "Seal",
+        actor: "TeraRegistry",
+        body: "The platform wallet calls seal(docId, dataHash, fileHash). A document ID can be sealed once and never overwritten. Timeouts are resolved by reading the chain, not by rolling back.",
+      },
+      {
+        title: "Verify",
+        actor: "Recipient",
+        body: "Opens the QR link: the server compares the stored hashes with the chain. Uploading the PDF hashes it in the browser, so the file never leaves the device.",
+      },
+    ],
+  },
+  features: [
+    {
+      name: "Deterministic report hashing",
+      body: "One module canonicalises transactions and computes the daily hash chain and the monthly and annual dataHash. Its expected outputs are frozen test vectors, recomputed independently with a Python script.",
+      evidence: [{ path: "lib/hash/" }, { path: "lib/hash/vectors.json" }, { path: "scripts/independent-vectors.py" }],
+    },
+    {
+      name: "Seal backend",
+      body: "The seal route follows a fixed order: lock, pending row, hash, PDF, storage, send. Nonces and gas come from the node, sends are serialised with an advisory lock, and pending reports are reconciled against the chain.",
+      evidence: [
+        { path: "lib/seal/service.ts" },
+        { path: "app/api/reports/[period]/seal/route.ts" },
+        { path: "lib/chain/gateway.ts" },
+      ],
+    },
+    {
+      name: "Minimal on-chain registry",
+      body: "TeraRegistry stores two hashes and a timestamp per document ID. Owner-only seal, no overwrite, no delete, two-step ownership that cannot be renounced. Deployed and source-verified on Sepolia.",
+      evidence: [{ path: "contracts/src/TeraRegistry.sol" }, { path: "docs/DEPLOYMENTS.md" }],
+    },
+    {
+      name: "Public verification",
+      body: "A page per document shows whether the stored hashes match the chain, with a link to the transaction. It shows no figures or personal data, and the API is rate-limited per IP.",
+      evidence: [{ path: "app/v/[docId]/page.tsx" }, { path: "lib/verify/service.ts" }, { path: "lib/verify/rate-limit.ts" }],
+    },
+    {
+      name: "In-browser PDF check",
+      body: "A recipient can upload the PDF they were sent; its SHA-256 is computed in the browser with Web Crypto and compared with the fileHash on-chain.",
+      evidence: [{ path: "app/v/[docId]/PdfCheckSection.tsx" }, { path: "lib/client/pdf-check.ts" }],
+    },
+    {
+      name: "Database rules",
+      body: "Row Level Security isolates each business. Triggers lock sealed and pending months, keep the audit log append-only and reject sample data from clients.",
+      evidence: [{ path: "supabase/migrations/0002_triggers.sql" }, { path: "supabase/migrations/0003_rls.sql" }],
+    },
+    {
+      name: "Bookkeeping views",
+      body: "A dashboard with monthly totals, cash balance, month-on-month growth, cost categories and an estimated break-even point, drawn as SVG charts with number tables. The same figures appear in the monthly PDF.",
+      evidence: [{ path: "lib/metrics/" }, { path: "lib/pdf/monthly.ts" }],
+    },
+  ],
+  stack: [
+    { label: "Application", items: ["Next.js 16", "React 19", "TypeScript", "Plain CSS"] },
+    { label: "Backend & data", items: ["Next.js route handlers", "Supabase (Postgres, Auth, Storage)", "Row Level Security", "zod"] },
+    { label: "Blockchain", items: ["Solidity 0.8.24", "Foundry", "OpenZeppelin Ownable2Step", "viem"] },
+    { label: "Documents", items: ["pdf-lib", "qrcode", "Web Crypto (SHA-256)"] },
+    { label: "Maps", items: ["Leaflet", "OpenStreetMap tiles"] },
+    { label: "Testing & deploy", items: ["Vitest", "Foundry tests", "Vercel"] },
+  ],
+  decisions: [
+    {
+      title: "Only hashes on-chain",
+      body: "The chain receives a document ID and two SHA-256 hashes. Transactions, business names and personal data stay in the database.",
+      tradeoff: "The chain alone cannot say which business a document belongs to; that mapping lives in the database.",
+      evidence: [{ path: "contracts/src/TeraRegistry.sol" }, { path: "contracts/audit/pashov-report.md" }],
+    },
+    {
+      title: "PDF generated once, before sending",
+      body: "The PDF is built and stored before the transaction is sent, and downloads always return that stored file, so the fileHash keeps matching.",
+      tradeoff: "A printed or re-saved PDF hashes differently; the page says the check is for the original digital file only.",
+      evidence: [{ path: "docs/SPEC.md", detail: "5" }],
+    },
+    {
+      title: "Lock before hashing",
+      body: "The pending report row is written first and locks the month in the database, so nothing can change between hashing and sealing.",
+      tradeoff: "If the network stalls, the month stays locked as pending until reconciliation finishes the seal.",
+      evidence: [{ path: "supabase/migrations/0007_pending_before_send.sql" }],
+    },
+    {
+      title: "Honest wording",
+      body: "The product says a report is “unchanged since sealed” or that changes are “detected”, never that manipulation is prevented, and the verification page states that the original data is not proven true.",
+      evidence: [{ path: "CLAUDE.md", detail: "rule 12" }],
+    },
+  ],
+  limits: [
+    "Testnet only: reports are sealed on Sepolia with a platform-held testnet wallet.",
+    "Built for the Techcomfest 2027 competition (Web Application category). The submission deadline is 18 December 2026; no result exists yet.",
+    "The contract has not been professionally audited. The repository includes an automated scan report (0 findings and 3 leads, each assessed in the report), not an audit.",
+    "Planned features in the spec are not built: voice and LLM input, access tokens for transaction details, the capital-readiness score, and full annual-report PDF and verification.",
+    "Figures on the landing page are labelled sample data. The live app needs an account; no public demo login is published.",
+    "Foundry: 26 contract tests passed when run for this case study. The Vitest suites were not run here.",
+  ],
+  contribution: {
+    role: "Backend Developer",
+    statements: ["Worked on the backend.", "Contributed to defining the project concept."],
+    fromRepository: [
+      "Commits from my GitHub account cover the registry contract and its tests, the Sepolia deployment scripts, the hashing module, the Supabase schema and migrations, the seal backend and the verification flow.",
+      "The interface redesign and the landing page are the other contributor's commits.",
+    ],
+  },
+  gallery: [
+    {
+      src: teraVerify,
+      alt: "Tera public verification page for document TERA-YXLF9BWR: a green check reading “Tersegel dan cocok dengan blockchain”, with the document details, hashes, transaction and contract address beside the values recorded on-chain.",
+      caption:
+        "Public verification page of a report sealed on Sepolia, from the live deployment. The report is from the demo account. Captured 2026-12-14.",
+      source: "Screenshot of https://tera-lilac.vercel.app/v/TERA-YXLF9BWR captured 2026-12-14 (top of page only)",
+    },
   ],
 };

@@ -84,8 +84,18 @@ export type CaseStudy = {
   decisions: CaseStudyDecision[];
   /** Honest status and limits: testnet only, offline demo, missing tests, etc. */
   limits: string[];
-  /** Number of contributors shown by the GitHub API. Individual roles are not published. */
+  /** Number of contributors shown by the GitHub API. */
   contributors: number;
+  /**
+   * Personal contribution, only when the owner has stated it. `role` and `statements`
+   * are the owner's own words; `fromRepository` lists only what the commit history shows.
+   * Omitted for projects whose role is unconfirmed.
+   */
+  contribution?: {
+    role: string;
+    statements: string[];
+    fromRepository: string[];
+  };
   /** Where the work runs, e.g. "Base Sepolia testnet". Omit when unknown. */
   network?: string;
   gallery?: ProjectImage[];

@@ -4,13 +4,15 @@ import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import type { Project, ProjectStatus } from "@/content/types";
 import { cn } from "@/lib/cn";
 
-/** Card surfaces in featured order: blue, raised black, light canvas. */
+/** Card surfaces in featured order: blue, raised black, light canvas, raised black. */
 type CardTheme = "blue" | "dark" | "canvas";
 
 const themeBySlug: Record<string, CardTheme> = {
   neurocart: "blue",
   "dead-pool": "dark",
   "ternak-creator": "canvas",
+  // Dark after the light Ternak card keeps the stack alternating as cards cover each other.
+  tera: "dark",
 };
 const fallbackThemes: CardTheme[] = ["blue", "dark", "canvas"];
 

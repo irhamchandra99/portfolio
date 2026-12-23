@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
+import { NavThemeHint } from "@/components/layout/NavThemeHint";
 import { Section, type SectionTheme } from "@/components/layout/Section";
 import { InViewReveal } from "@/components/motion/InViewReveal";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
@@ -21,6 +22,7 @@ export const heroThemeBySlug: Record<string, SectionTheme> = {
   neurocart: "blue",
   "dead-pool": "dark",
   "ternak-creator": "canvas",
+  tera: "dark",
 };
 
 type Fact = { label: string; value: string; note?: string };
@@ -46,6 +48,10 @@ function facts(project: Project): Fact[] {
       value: "Team project",
       note: study ? `${study.contributors} contributors on GitHub` : undefined,
     });
+  }
+  // Only when the owner has stated a role; other projects keep it unpublished.
+  if (study?.contribution) {
+    list.push({ label: "My role", value: study.contribution.role });
   }
   return list;
 }
@@ -86,6 +92,7 @@ export function CaseStudyHero({ project, index, total }: { project: Project; ind
 
   return (
     <Section theme={theme} spacing="none" aria-labelledby="project-title" className="pt-6 pb-16 sm:pt-10 sm:pb-24">
+      <NavThemeHint theme={theme} />
       <Container className="flex flex-col gap-12 sm:gap-16">
         <InViewReveal amount={0.1} className="flex flex-col gap-10 sm:gap-12">
           <div className="flex items-center justify-between gap-4 border-b border-line font-mono text-eyebrow uppercase">

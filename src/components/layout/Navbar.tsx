@@ -2,19 +2,27 @@ import Link from "next/link";
 import { navigation, site } from "@/content/site";
 import { Container } from "./Container";
 import { MobileMenu } from "./MobileMenu";
+import { NavbarTheme } from "./NavbarTheme";
 
-/** Server-rendered header; only the mobile menu toggle ships client JS. */
+/**
+ * Server-rendered header. Client JS: the mobile menu toggle, and NavbarTheme, which
+ * swaps the header's `data-theme` to match the section under it (Phase 6).
+ */
 export function Navbar() {
   return (
     <header
       data-theme="canvas"
+      data-site-header
+      // NavThemeHint / NavbarTheme change data-theme on the client by design.
+      suppressHydrationWarning
       // Opaque: at 90% over the dark sections the muted links fell to 4.4:1 (Phase 7 axe run).
-      className="sticky top-0 z-50 border-b border-line bg-surface text-fg"
+      className="sticky top-0 z-50 border-b border-line bg-surface text-fg motion-safe:transition-[background-color,border-color,color] motion-safe:duration-(--duration-short)"
     >
+      <NavbarTheme />
       <Container className="relative flex h-(--header-height) items-center justify-between gap-6">
         <Link href="/" className="font-semibold tracking-tight">
           {site.shortName}
-          <span aria-hidden className="text-blue">.</span>
+          <span aria-hidden className="text-link">.</span>
         </Link>
 
         <nav aria-label="Primary" className="hidden md:block">
@@ -23,7 +31,8 @@ export function Navbar() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-fg-muted transition-colors duration-(--duration-micro) hover:text-fg"
+                  // Current section: full-contrast text plus an underline in the accent, so it is not colour alone.
+                  className="text-fg-muted decoration-link decoration-2 underline-offset-[0.4em] transition-colors duration-(--duration-micro) hover:text-fg aria-[current]:text-fg aria-[current]:underline"
                 >
                   {item.label}
                 </Link>

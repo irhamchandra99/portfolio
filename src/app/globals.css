@@ -154,26 +154,127 @@
  * Entrance start states (Hero, and InViewReveal below the fold). Applied only while `html.motion-ok` is set by the
  * pre-paint script in layout.tsx (JS on, motion allowed). Without JS, with reduced
  * motion, or if hydration is late (script fallback timer), content stays visible.
- * Motion's inline end styles override these rules once the entrance runs.
+ * Motion's inline end styles override these rules once an InViewReveal entrance runs;
+ * the Hero's own entrance is the CSS keyframes below.
+ * `[data-reveal-done]` marks a reveal scope that was already shown in its final state
+ * (MotionProvider sets it when hydration came after the fallback timer), so turning
+ * motion back on later never hides or replays content the visitor has already seen.
  */
-.motion-ok [data-reveal="eyebrow"],
-.motion-ok [data-reveal="support"],
-.motion-ok [data-reveal="cta"],
-.motion-ok [data-reveal="cue"],
-.motion-ok [data-reveal="fade"] {
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="eyebrow"],
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="support"],
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="cta"],
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="cue"],
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="fade"] {
   opacity: 0;
 }
 
-.motion-ok [data-reveal="rise"] {
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="rise"] {
   opacity: 0;
   transform: translateY(2rem);
 }
 
-.motion-ok [data-reveal="word"],
-.motion-ok [data-reveal="accent-word"] {
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="word"],
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="accent-word"] {
   transform: translateY(110%);
 }
 
-.motion-ok [data-reveal="highlight"] {
+.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal="highlight"] {
   transform: scaleX(0);
+}
+
+/*
+ * Hero entrance (Phase 6/7 LCP fix). Same sequence and timings as the former Motion
+ * timeline in HeroStage, as CSS keyframes, so it starts at first paint instead of after
+ * hydration. Only under html.motion-ok: without JS, with reduced motion, or after the
+ * pre-paint fallback timer, there is no animation and content is in its final state.
+ * Times: compact (< 48rem) first, wide in the media query below. `--i` = stagger slot.
+ */
+[data-hero-stage] {
+  --hero-stagger: 0.05s;
+  --hero-rise: 0.7s;
+  --hero-at-highlight: 0.55s;
+  --hero-at-accent: 0.9s;
+  --hero-at-support: 1.05s;
+  --hero-at-cta: 1.25s;
+  --hero-at-cue: 1.8s;
+}
+
+@media (min-width: 48rem) {
+  [data-hero-stage] {
+    --hero-stagger: 0.08s;
+    --hero-rise: 0.9s;
+    --hero-at-highlight: 0.84s;
+    --hero-at-accent: 1.19s;
+    --hero-at-support: 1.54s;
+    --hero-at-cta: 1.74s;
+    --hero-at-cue: 2.29s;
+  }
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--hero-from, 10px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hero-wipe {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="eyebrow"] {
+  animation: hero-fade-up var(--duration-reveal) var(--ease-out-expo) both;
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="word"] {
+  animation: hero-rise var(--hero-rise) var(--ease-out-expo) calc(0.15s + var(--i, 0) * var(--hero-stagger)) both;
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="highlight"] {
+  animation: hero-wipe 0.7s var(--ease-in-out-quart) var(--hero-at-highlight) both;
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="accent-word"] {
+  animation: hero-rise var(--hero-rise) var(--ease-out-expo) var(--hero-at-accent) both;
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="support"] {
+  --hero-from: 16px;
+  animation: hero-fade-up var(--duration-reveal) var(--ease-out-expo) var(--hero-at-support) both;
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="cta"] {
+  --hero-from: 14px;
+  animation: hero-fade-up var(--duration-reveal) var(--ease-out-expo) calc(var(--hero-at-cta) + var(--i, 0) * 0.1s) both;
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="cue"] {
+  animation: hero-fade var(--duration-reveal) var(--ease-out-expo) var(--hero-at-cue) both;
 }

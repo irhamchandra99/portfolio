@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Container } from "@/components/layout/Container";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
@@ -7,18 +8,35 @@ import { HeroCurtain, HeroStage, ParallaxLayer } from "./HeroStage";
 
 /**
  * Typography-dominant hero. Fully server-rendered: every word is in the HTML and
- * visible without JS. `data-reveal` marks targets for the entrance in HeroStage;
- * their hidden start state only applies under `html.motion-ok` (see globals.css).
+ * visible without JS. `data-reveal` marks the entrance targets. The entrance is CSS
+ * keyframes in globals.css that start at first paint, so it no longer waits for
+ * hydration (Phase 7 found a ~2.8s LCP render delay from that wait). It runs only
+ * under `html.motion-ok`; `--i` is each element's stagger position.
  */
 
 /** One masked headline line. Each word slides up inside its own clipping box. */
-function Line({ words, className, wordClassName }: { words: string[]; className?: string; wordClassName?: string }) {
+function Line({
+  words,
+  start,
+  className,
+  wordClassName,
+}: {
+  words: string[];
+  /** Stagger position of the first word across the whole headline. */
+  start: number;
+  className?: string;
+  wordClassName?: string;
+}) {
   return (
     <span className={cn("block", className)}>
       {words.map((word, index) => (
         <span key={word}>
           <span className="-my-[0.1em] inline-block overflow-hidden py-[0.1em] align-top">
-            <span data-reveal="word" className={cn("inline-block will-change-transform", wordClassName)}>
+            <span
+              data-reveal="word"
+              style={{ "--i": start + index } as CSSProperties}
+              className={cn("inline-block", wordClassName)}
+            >
               {word}
             </span>
           </span>
@@ -49,10 +67,10 @@ export function Hero() {
 
         <ParallaxLayer distance={140} fadeTo={0.2} className="flex flex-1 items-center py-10 lg:py-12">
           <h1 id="hero-title" className="w-full text-hero font-semibold uppercase">
-            <Line words={["Building"]} />
-            <Line words={["For", "the"]} className="md:pl-[1.15em]" />
+            <Line words={["Building"]} start={0} />
+            <Line words={["For", "the"]} start={1} className="md:pl-[1.15em]" />
             <span className="block md:flex md:items-end md:gap-[0.3em]">
-              <Line words={["Web."]} wordClassName="text-blue" />
+              <Line words={["Web."]} start={3} wordClassName="text-blue" />
               <span className="mt-[0.4em] block text-[0.32em] leading-none tracking-[-0.02em] md:mt-0 md:mb-[0.16em] md:text-[0.2em]">
                 <span className="relative inline-block overflow-hidden px-[0.3em] py-[0.2em]">
                   {/* Lime fill behind black text: 15.6:1. Lime is never used as text on light. */}
@@ -77,13 +95,13 @@ export function Hero() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 md:col-span-6 md:col-start-7 md:justify-end lg:col-span-5 lg:col-start-7">
-            <div data-reveal="cta">
+            <div data-reveal="cta" style={{ "--i": 0 } as CSSProperties}>
               <MagneticButton href="/#work" size="lg">
                 Explore Work
                 <ArrowIcon direction="down" />
               </MagneticButton>
             </div>
-            <div data-reveal="cta">
+            <div data-reveal="cta" style={{ "--i": 1 } as CSSProperties}>
               <MagneticButton href={site.links.github} variant="secondary" size="lg">
                 GitHub
                 <ArrowIcon direction="up-right" />

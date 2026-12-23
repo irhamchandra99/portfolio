@@ -1,6 +1,6 @@
 # Implementation Handoff Log
 
-**Current phase:** Phase 7 (QA & production readiness) done, uncommitted — Phase 6 was not implemented; awaiting owner review, a production domain and answers in `docs/CONTENT_INVENTORY.md`
+**Current phase:** Checkpoint `cfee707` (Phases 2–7). Phase 6, Tera (project 04) and the Hero LCP fix done on top, uncommitted — awaiting owner review
 **Updated:** 2026-12-14
 
 ## Locked decisions
@@ -473,3 +473,53 @@ SEO 100 is with `SITE_URL` set to the test server. *Without it, SEO is 66–69 o
 - Contact has GitHub only; personal roles in team projects unconfirmed.
 - Case-study OG images are WebP; some link-preview services may not render WebP.
 - Not tested: Firefox, Safari, real devices, screen readers, real-user Core Web Vitals.
+
+### Git checkpoint — 2026-12-14
+`cfee707 chore: checkpoint portfolio phases 2-7` — 49 files (Phase 3–5 components, case studies, Phase 7 SEO files, docs, Next 16.5.1 lockfile, the `next dev` block in `AGENTS.md`). Checked before staging: no `.env`, keys or credentials; no temporary files. Working tree clean after the commit. Everything below is uncommitted on top of it, by instruction.
+
+### Phase 6 — Global Transitions & Navigation Experience — 2026-12-14
+**Navbar theme.** `src/components/layout/NavbarTheme.tsx` (client, renders nothing): one IntersectionObserver on a 1px band at the header's bottom edge watches `#main > section[data-theme]`, `footer[data-theme]` and the Hero curtain (`data-nav-theme="dark"`). The active region's existing `data-theme` is written to the header's own `data-theme`, so the existing token system recolours it; no second theme system, no scroll listener, no React re-render. The curtain wins only inside the Hero, so the navbar turns dark when the black curtain reaches it (~50% of hero scroll), not before. Rebuilt on viewport-height change and on route change. Header colours transition over `--duration-short` (motion-safe only).
+**Active link.** `aria-current="true"` on the nav link of the section under the header, shown as full-contrast text plus an underline in the accent (blue on light, lime on dark), so not colour alone. Same in the mobile menu.
+**Direct loads.** `NavThemeHint` — a one-line inline script at the top of dark or blue case-study heroes — sets the header theme during parsing, so Dead-Pool, Tera and NeuroCart do not paint a light header first. A CSS `:root:has()` version was tried first and removed: it raised mobile TBT from ~160 ms to ~380–510 ms (devtools throttling) because every DOM change re-evaluated the whole document.
+**Mobile menu.** Lives inside the header, so it follows the header theme. Escape closes and returns focus to the button; choosing a link closes it and lands on the section; no scroll lock exists to leak.
+**Hero → Work.** The curtain implementation was kept as is (scaleY only, 2px overlap). It now also drives the navbar.
+**History.** Home scrolled into Work → card → Back: scrollY 1548 → 1548, navbar back to dark with Work current, 0 unsettled reveals in view; Forward and pager keep the right theme (blue NeuroCart, dark Dead-Pool); `/#about` and `/#work` from a case study land at 64px with the right theme and current link.
+
+### Tera — project 04 — 2026-12-14
+Repository audited at `0f97b9f` (docs, source, migrations, contract), contract checked on Sepolia (code present, source verified, 5 seal transactions), live site captured, `forge test` run (26 passed). Role from the owner: Backend Developer; contributed to the concept. Details and open questions in `docs/CONTENT_INVENTORY.md` (Tera).
+- `src/content/projects.ts`: Tera record, featured rank 4 (order NeuroCart, Dead-Pool, Ternak Creator, Tera unchanged for the first three), live demo and repository links, cover image.
+- `src/content/case-studies.ts`: `teraCaseStudy` (overview, 6-step seal/verify flow, 7 features with source links, stack, 4 decisions, limits, contribution, gallery).
+- `src/content/types.ts`: optional `contribution` (owner's statements kept separate from what the commit history shows).
+- `CaseStudySections.tsx`: `ContributionSection` (renders only when `contribution` exists, so other projects are unchanged). `CaseStudyHero.tsx`: "My role" fact and Tera dark hero. `ProjectCard.tsx`: Tera card on raised black, so the stack alternates blue, dark, light, dark.
+- Assets: `public/projects/tera/cover.webp` (live landing page, labelled sample data), `verify.webp` (top of a real verification page only; the lower part shows the demo business's phone and email and was not captured).
+- Not presented: planned features from the PRD (voice/LLM, access tokens, capital-readiness score, annual verification); no professional audit is claimed.
+- Sticky stack with four cards: on at 1440, 1280, 1024 and 768×1024; off (list) at 390, 375, 320 — same rules as before.
+
+### Hero LCP — 2026-12-14
+Cause: the entrance ran from `HeroStage` with Motion after hydration, and the headline, eyebrow and support text were hidden until then. Fix: the same sequence and timings as CSS keyframes in `globals.css` (`[data-hero-stage]`, `--i` stagger slots set in `Hero.tsx`), starting at first paint under `html.motion-ok`. Reduced motion and no-JS show the final state; the 2.5s fallback timer still applies. A main-thread `top` variant was tried and dropped (no gain, CLS 0.001).
+
+| Lighthouse 12, `/`, mobile | Before (`cfee707` hero) | After |
+|---|---|---|
+| devtools throttling (real 4× CPU, slow 4G) | LCP 5.9 / 6.0 / 6.0 s, perf 76 | LCP 1.7 / 1.7 / 1.8 s, perf 96–97 |
+| simulated throttling (Lantern) | LCP 3.2–3.3 s, perf 93 | LCP 2.9–3.2 s, perf 93–95 |
+Simulated mode barely moves because Lantern treats the JS bundles as LCP dependencies when the LCP paint follows their download in the unthrottled trace; the devtools run measures the real effect. Target ≤ 2.5 s is met in the devtools run only. Case studies are unchanged by this fix: mobile devtools LCP 4.6 s on Tera and Dead-Pool (their hero uses InViewReveal, which waits for hydration).
+
+### Regression QA — 2026-12-14 (production build, headless Chrome)
+- Routes: `/`, 4 case studies 200; `/projects/unknown-project` 404; sitemap lists 5 URLs.
+- 6 routes × 7 viewports (1440, 1280, 1024, 768, 390, 375, 320): overflow 0, CLS 0, broken images 0, one h1, no heading skips, no console errors. Only hidden-at-that-width hero decorations (`display:none`) report opacity 0. The "preloaded but not used" warning on case studies appears only when the same tab revisits at a smaller width (cache), as in Phase 7.
+- axe-core (WCAG 2.2 A/AA + best practice), 6 routes at 1440 and 390: 0 violations. Header colour contrast over Work, Stack and on the blue NeuroCart hero: 0 violations.
+- Keyboard (home 1440/390, Tera 390): every stop visible, unobscured and with a focus ring. Reduced motion: no animation, 0 hidden. JavaScript disabled: 0 hidden on 5 pages.
+- External links: all Tera links 200 (repository, live demo, 23 source links); earlier links unchanged.
+- Lighthouse (simulated, no `SITE_URL`): `/` 94/100/100/69, Tera 94/100/100/69, Dead-Pool 94/100/100/69 mobile; 100/100/100/69 desktop. SEO 69 is only `robots.txt` blocking crawlers while no production URL is set (100 with `SITE_URL`, Phase 7).
+- `npm run lint`, `typecheck`, `build` exit 0; `npm audit` and `--omit=dev` 0 vulnerabilities. No dependency added.
+- Not tested: Firefox, Safari, real devices, screen readers.
+
+**Remaining:** case-study mobile LCP (InViewReveal on the case-study hero); Journey and Stack do not mention Tera; Tera open questions (team credit, demo profile showing a phone and email on Tera's public page); React may log a dev-only warning for the inline `NavThemeHint` script during client navigation (production unaffected, not observed in production QA).
+
+### Motion audit after Phase 6 / Tera / LCP — 2026-12-14
+Owner reported that most animation had disappeared. Investigation:
+- **Inventory, production build, 1440 / 768 / 390, checkpoint `cfee707` vs current:** identical. Hero kinetic entrance (masked words, highlight wipe, staggered eyebrow/support/CTA), Hero parallax, Hero→Work curtain, sticky-stack depth (scale + dim), Journey scroll line, and fade / word / rise reveals in Work, About, Journey, Stack and Contact all observed moving in both. Card image hover (`scale` 1 → 1.03) and magnetic CTA (`translateX(5px) translateY(2px)`) work. No animation code was removed by Phase 6, Tera or the LCP change; the only animation edit was moving the Hero entrance from Motion to CSS keyframes with the same timings.
+- **Root cause found (pre-existing since Phase 2, `6c8458a`):** the pre-paint script removes `motion-ok` if the app has not hydrated within 2.5s, and nothing ever turned it back on. Reproduced on the dev server with slow 4G + 4× CPU: hydration at 8.7s, `motion-ok` removed at 2.9s, every scroll reveal on the page then appeared without animation for the whole visit. Production hydrated in 1.9s under the same throttle, but a slow phone or the dev server crosses 2.5s easily.
+- **Fix:** the timer stays (content is never stuck hidden) but leaves `data-motion-fallback`. On hydration `resumeAfterLateHydration()` (`src/lib/motion/ready.ts`, called from `MotionProvider`) marks every reveal scope already on or above the screen `data-reveal-done`, then turns `motion-ok` back on in the same task, so nothing already seen is hidden or replayed and every section further down animates again. Reveal scopes: `InViewReveal` roots and the Hero stage (`data-reveal-scope`, with `suppressHydrationWarning` because the attribute can land before React hydrates that segment). Start-state CSS is now `.motion-ok [data-reveal-scope]:not([data-reveal-done]) [data-reveal=…]`. A `:not([data-reveal-done] *)` form was tried first and dropped.
+- **Verified:** dev server, slow 4G + 4× CPU — fallback fires at 2.9s, hydration at 9.5s, motion resumes, About reveal animates 0 → 0.99, Hero not hidden again, 0 console errors, 0 `[data-reveal]` outside a scope. Frame captures (1440, 390, 320; homepage sections and the Tera case study) show the masked-word, fade and rise entrances in progress.
+- **LCP / TBT:** Lighthouse devtools throttling on `/`: LCP 2.0–2.2s, CLS 0, TBT 390–400ms. A control build of the pre-task code measured at the same time gave LCP 1.8–2.2s and TBT 380–440ms, so the TBT level reflects machine load during this session (the owner's dev server was running), not this change. Earlier quiet-machine figure: LCP 1.7–1.8s, TBT 160–170ms.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudyHero } from "@/components/case-study/CaseStudyHero";
 import {
+  ContributionSection,
   EngineeringSection,
   FeaturesSection,
   FlowSection,
@@ -82,6 +83,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <EngineeringSection project={project} study={study} />
           <GallerySection project={project} study={study} />
           <LimitsSection project={project} study={study} index={limitsIndex} />
+          <ContributionSection project={project} study={study} index={limitsIndex + 1} />
         </>
       )}
       <ProjectPager project={project} previous={getPreviousProject(slug)} next={getNextProject(slug)} />

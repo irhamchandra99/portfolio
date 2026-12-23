@@ -74,6 +74,31 @@ Published content lives in `src/content/profile.ts`.
 2. **Hero line.** Keep "Software Engineering Enthusiast & Aspiring Web3 Developer.", or reword?
 3. **Public contact.** Still only GitHub (Phase 5 questions 1–2). A recruiter-facing portfolio usually needs at least one direct channel.
 
+## Tera — project 04 (added 2026-12-14)
+| Item | Value | Source |
+|---|---|---|
+| Description | Bookkeeping web app for small businesses (UMKM). Owners record income, expenses (with a cost category) and owner withdrawals (prive); a month becomes a PDF report; the report's `dataHash` (SHA-256 of canonical data, daily hash chain) and `fileHash` (SHA-256 of the stored PDF) are sealed on Sepolia; recipients verify on a public page and by uploading the PDF (hashed in the browser). Proves integrity after sealing, not truth of the original data. | Repo `CLAUDE.md`, `docs/SPEC.md`, source |
+| Repository | https://github.com/irhamchandra99/tera (public, no licence file). Checked at commit `0f97b9f` (2026-12-13). | GitHub API |
+| Live demo | https://tera-lilac.vercel.app/ — 200. Landing, login and `/v/[docId]` public; the app needs an account (email confirmation on). Landing figures are labelled "data contoh". No public demo login. | HTTP check, live site 2026-12-14 |
+| Contract | `TeraRegistry` at `0xc29B65A9d5a1a75b5Fe8bB01e23Eb85242b2B92C`, Sepolia; bytecode present (`eth_getCode`), source verified (Blockscout), 5 `seal` transactions 2026-12-06 to 2026-12-12 (one is the smoke test `TERA-SMOKE001`). | RPC, Blockscout API |
+| Personal role | **Backend Developer; contributed to defining the project concept.** Stated by Irham on 2026-12-14. | Owner |
+| Commit history | 32 commits. GitHub API: irhamchandra99 19, Chr0lll0 13. Irham's commits (three author names, all mapped to the irhamchandra99 account by the API): contract and tests, Sepolia deploy scripts, hash module, Supabase schema/RLS/triggers/migrations, seal backend, verification page, PDF, dashboard logic, business profile. Chr0lll0: interface redesign (tokens, layouts, landing page, accessibility pass). | `git log`, GitHub API |
+| Verified features | Hash module with frozen vectors and an independent Python recomputation; seal route (lock → pending → hash → PDF → storage → send, reconciliation); TeraRegistry (owner-only, no overwrite, Ownable2Step, renounce disabled); public verification with per-IP rate limit (30/min, in memory) and 60 s chain cache; in-browser PDF check; RLS and lock/audit triggers; dashboard metrics and SVG charts; monthly PDF with QR; business profile with Leaflet map. | Source paths cited in the case study |
+| Tests | Foundry: 26 tests, **run locally 2026-12-14, all passed**. Vitest: 53 test files exist, **not run** here (need env and database). | `forge test` |
+| Stack | Next.js 16.5, React 19.3, TypeScript, plain CSS (no Tailwind despite the repo's CLAUDE.md), Supabase (Postgres, Auth, Storage, RLS), zod, viem, Solidity 0.8.24, Foundry, OpenZeppelin Ownable2Step, pdf-lib, qrcode, Leaflet/OSM, Vitest, Vercel. Recharts (named in CLAUDE.md) is not installed; charts are hand-written SVG. | `package.json`, source |
+| Not built (in spec only) | Voice/LLM input, access tokens for transaction details, capital-readiness score, full annual PDF and annual verification, REST `/api/transactions`. Not presented as features. | `docs/TASKS.md`, `lib/` contents |
+| Audit status | No professional audit. `contracts/audit/pashov-report.md` is an automated AI scan (0 findings, 3 leads, assessed in the report). Presented as such. | Repo |
+| Event | Techcomfest 2027, Web Application category (sub-theme UMKM), per repo `CLAUDE.md` and the live login page. Submission deadline 2026-12-18; no result. | Repo, live site |
+| Assets | `public/projects/tera/cover.webp` — landing page of the live site, captured 2026-12-14 (labelled sample data). `public/projects/tera/verify.webp` — top of `/v/TERA-YXLF9BWR` (hashes, transaction, contract only), captured 2026-12-14. The lower part of that page shows the demo business profile with a phone number and an email address; it was deliberately **not** captured. Repo logo `public/tera-logo.png` not used. | Headless Chrome capture |
+
+## Open questions for Irham (Tera)
+1. **Team size and names.** GitHub shows two contributors; the live site says "Tim UNY". Should other team members be credited, and how?
+2. **Concept contribution.** Any detail you want stated beyond "contributed to defining the project concept"?
+3. **Commit history wording.** The case study says your commits cover the contract, hashing, database, seal backend and verification flow, and that the redesign and landing page are the other contributor's. Confirm this is a fair description (some commits may have been paired or AI-assisted).
+4. **Demo data on the verification page.** The demo business profile on `/v/TERA-YXLF9BWR` publicly shows a phone number and an email address. If that should not be public, turn off `public_profile` for the demo business in Tera.
+5. **Result.** Update after Techcomfest 2027 judging; nothing is shown until then.
+6. **Journey and Stack sections** do not mention Tera yet (out of this task's scope). Add a Journey milestone (Dec 2026) and Supabase/viem/pdf-lib evidence?
+
 ## Publication rules
 - **Participant** is never described as winner/finalist.
 - Label planned architecture as **planned**, prototypes as **prototype**, and incomplete projects as **in progress**.

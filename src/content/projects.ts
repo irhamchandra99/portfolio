@@ -1,6 +1,7 @@
 import deadPoolCover from "../../public/projects/dead-pool/cover.webp";
 import neuroCartCover from "../../public/projects/neurocart/cover.webp";
-import { deadPoolCaseStudy, neuroCartCaseStudy, ternakCreatorCaseStudy } from "./case-studies";
+import teraCover from "../../public/projects/tera/cover.webp";
+import { deadPoolCaseStudy, neuroCartCaseStudy, teraCaseStudy, ternakCreatorCaseStudy } from "./case-studies";
 import type { Project } from "./types";
 
 /**
@@ -67,6 +68,29 @@ export const projects: Project[] = [
     flow: ["Campaign", "Claim", "Submit", "Verify"],
     caseStudy: ternakCreatorCaseStudy,
     featuredRank: 3,
+  },
+  {
+    // Added 2026-12-14 from the repository at 0f97b9f and the live site; role stated by the owner.
+    slug: "tera",
+    title: "Tera",
+    summary:
+      "Verifiable bookkeeping for small businesses. Owners record their books, Tera turns each month into a PDF report and seals its data and file hashes on Sepolia, and anyone who receives the report can check it has not changed since.",
+    category: "Fintech · Web3",
+    status: "prototype",
+    technologies: ["Next.js", "TypeScript", "Supabase", "Solidity", "Foundry", "viem", "pdf-lib"],
+    team: true,
+    // Stated in the repository's CLAUDE.md and on the live site. No result yet (deadline 2026-12-18).
+    event: { name: "Techcomfest", year: 2027, track: "Web Application" },
+    repositoryUrl: "https://github.com/irhamchandra99/tera",
+    liveUrl: "https://tera-lilac.vercel.app/",
+    coverImage: {
+      src: teraCover,
+      alt: "Tera landing page: the headline “Catat mudah, segel laporan, buktikan ke bank” on dark green, above report cards marked as sample data.",
+      caption: "Landing page of the live deployment; the figures on it are labelled sample data. Captured 2026-12-14.",
+      source: "Screenshot of https://tera-lilac.vercel.app/ captured 2026-12-14",
+    },
+    caseStudy: teraCaseStudy,
+    featuredRank: 4,
   },
 ];
 

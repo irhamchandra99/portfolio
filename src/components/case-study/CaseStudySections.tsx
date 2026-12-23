@@ -226,3 +226,40 @@ export function LimitsSection({ study, index }: Props & { index: number }) {
     </Section>
   );
 }
+
+/**
+ * Personal contribution. Rendered only for projects whose role the owner has stated.
+ * The role is the owner's statement; the second column is limited to what the
+ * repository's commit history shows, and says so.
+ */
+export function ContributionSection({ study, index }: Props & { index: number }) {
+  const contribution = study.contribution;
+  if (!contribution) return null;
+  const columns = [
+    { term: "My role", items: contribution.statements },
+    { term: "From the commit history", items: contribution.fromRepository },
+  ];
+  return (
+    <Section theme="white" spacing="compact" aria-labelledby="contribution-title">
+      <Container>
+        <InViewReveal amount={0.2} className="flex flex-col gap-10">
+          <SectionHeading id="contribution-title" index={index} label="Contribution">
+            {contribution.role}.
+          </SectionHeading>
+          <dl className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:ml-[calc(25%+0.375rem)] lg:w-[calc(75%-0.375rem)]">
+            {columns.map((column) => (
+              <div key={column.term} data-reveal="rise" className="flex flex-col gap-4 border-t border-line pt-5">
+                <dt className="font-mono text-eyebrow text-fg-muted uppercase">{column.term}</dt>
+                {column.items.map((item) => (
+                  <dd key={item} className="text-lg leading-relaxed">
+                    {item}
+                  </dd>
+                ))}
+              </div>
+            ))}
+          </dl>
+        </InViewReveal>
+      </Container>
+    </Section>
+  );
+}

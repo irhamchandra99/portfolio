@@ -2,7 +2,7 @@
 
 import { stagger, useAnimate, useInView, type AnimationSequence } from "motion/react";
 import { useEffect, type ComponentPropsWithoutRef } from "react";
-import { canAnimateEntrance } from "@/lib/motion/ready";
+import { SCOPE_ATTR, canAnimateEntrance } from "@/lib/motion/ready";
 import { duration, ease } from "@/lib/motion/tokens";
 
 type InViewRevealProps = ComponentPropsWithoutRef<"div"> & {
@@ -21,8 +21,8 @@ export function InViewReveal({ amount = 0.35, ...props }: InViewRevealProps) {
   const inView = useInView(scope, { once: true, amount });
 
   useEffect(() => {
-    if (!inView || !canAnimateEntrance()) return;
     const root = scope.current;
+    if (!inView || !canAnimateEntrance(root)) return;
     const has = (selector: string) => root.querySelector(selector) !== null;
     const sequence: AnimationSequence = [];
 
@@ -49,5 +49,6 @@ export function InViewReveal({ amount = 0.35, ...props }: InViewRevealProps) {
     return () => controls.stop();
   }, [inView, animate, scope]);
 
-  return <div ref={scope} {...props} />;
+  // DONE_ATTR may be added before this element hydrates (see resumeAfterLateHydration).
+  return <div ref={scope} {...{ [SCOPE_ATTR]: "" }} suppressHydrationWarning {...props} />;
 }
