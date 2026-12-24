@@ -101,6 +101,18 @@ export type CaseStudy = {
   gallery?: ProjectImage[];
 };
 
+/** Filter buttons on /projects, in display order. */
+export const projectFilterCategories = [
+  "Web App",
+  "Web3",
+  "Company Profile",
+  "E-Commerce",
+  "Landing Page",
+  "Other",
+] as const;
+
+export type ProjectFilterCategory = (typeof projectFilterCategories)[number];
+
 export type Project = {
   slug: string;
   title: string;
@@ -108,6 +120,8 @@ export type Project = {
   summary: string;
   /** Short display label, e.g. "AI × Web3". */
   category: string;
+  /** The one filter group on /projects. Omitted = "Other". Does not replace `category`. */
+  filterCategory?: ProjectFilterCategory;
   /** Omitted when the current state could not be verified. */
   status?: ProjectStatus;
   /** Technologies confirmed in the source code or manifests. */
@@ -122,6 +136,6 @@ export type Project = {
   /** Verified core user flow, shown as typographic artwork when there is no cover image. */
   flow?: string[];
   caseStudy?: CaseStudy;
-  /** 1–3 = primary featured slot; undefined = secondary grid. */
+  /** 1–3 = primary featured slot; undefined = listed on /projects only. */
   featuredRank?: number;
 };

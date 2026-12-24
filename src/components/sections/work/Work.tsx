@@ -1,6 +1,8 @@
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { InViewReveal } from "@/components/motion/InViewReveal";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { getFeaturedProjects } from "@/content/projects";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectStack, StackItem } from "./ProjectStack";
@@ -18,7 +20,7 @@ function Word({ children, className }: { children: string; className?: string })
 
 /**
  * Selected Work. A normal-flow black section: the hero's curtain hands off into it,
- * then featured projects stack on scroll (tall tablet/desktop) or list (mobile, reduced motion).
+ * then featured projects stack on scroll (a plain list with reduced motion).
  */
 export function Work() {
   const projects = getFeaturedProjects();
@@ -53,6 +55,13 @@ export function Work() {
             </StackItem>
           ))}
         </ProjectStack>
+
+        <div className="flex justify-center pt-14 sm:pt-20">
+          <MagneticButton href="/projects" size="lg">
+            Explore All Projects
+            <ArrowIcon direction="right" />
+          </MagneticButton>
+        </div>
       </Container>
     </Section>
   );

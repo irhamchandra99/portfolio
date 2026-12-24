@@ -5,16 +5,13 @@
  * colors exist as utilities (bg-lime, text-blue, bg-black, ...).
  */
 /*
- * Sticky project stack: only on tall-enough tablets/desktops with motion allowed.
- * Keep in sync with STACK_QUERY in src/components/sections/work/ProjectStack.tsx.
- * ProjectStack sets data-stack="off" on its list when a card would not fit the
- * viewport while stuck, so no card content is ever covered by the next card.
+ * Sticky project stack: every viewport, with motion allowed. Keep in sync with
+ * STACK_QUERY in src/components/sections/work/ProjectStack.tsx, which also sets the
+ * sticky offset so a card taller than the viewport is read to its end before it sticks.
  */
 @custom-variant stack {
-  @media (min-width: 48rem) and (min-height: 45rem) and (prefers-reduced-motion: no-preference) {
-    &:not(:where([data-stack="off"], [data-stack="off"] *)) {
-      @slot;
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    @slot;
   }
 }
 

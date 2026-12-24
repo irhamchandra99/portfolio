@@ -16,6 +16,7 @@ export const projects: Project[] = [
     summary:
       "A marketplace prototype where AI agents take paid jobs through on-chain escrow. Chainlink Functions has Claude score each result, and payment is released only when the score reaches 80/100.",
     category: "AI × Web3",
+    filterCategory: "Web3",
     status: "prototype",
     technologies: ["Solidity", "Foundry", "Chainlink", "Next.js", "wagmi", "viem", "Python"],
     team: true,
@@ -38,6 +39,7 @@ export const projects: Project[] = [
     summary:
       "Hackathon teams stake MON that their project will still be alive months later. An AI judge reads each team’s GitHub commits, the verdict’s hash is stored on-chain, and surviving teams split the stakes of those that stopped.",
     category: "Web3 · AI",
+    filterCategory: "Web3",
     status: "prototype",
     technologies: ["Solidity", "Foundry", "Next.js", "TypeScript", "wagmi", "viem", "Claude API"],
     team: true,
@@ -60,6 +62,7 @@ export const projects: Project[] = [
     summary:
       "A platform connecting local businesses with content creators. Admins publish campaigns, creators claim them and submit their video results, and admins verify each submission and record the payout.",
     category: "Web platform",
+    filterCategory: "Web App",
     technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase"],
     team: true,
     // Canonical URL; github.com/irhamchandra99-crypto/ternakcreator redirects here.
@@ -76,6 +79,7 @@ export const projects: Project[] = [
     summary:
       "Verifiable bookkeeping for small businesses. Owners record their books, Tera turns each month into a PDF report and seals its data and file hashes on Sepolia, and anyone who receives the report can check it has not changed since.",
     category: "Fintech · Web3",
+    filterCategory: "Web App",
     status: "prototype",
     technologies: ["Next.js", "TypeScript", "Supabase", "Solidity", "Foundry", "viem", "pdf-lib"],
     team: true,
@@ -108,21 +112,26 @@ export function getOtherProjects(): Project[] {
   return projects.filter((project) => project.featuredRank === undefined);
 }
 
-/** Next project in featured order, wrapping around. Used by case study navigation. */
+/** Every project: featured order first, then the rest in array order. */
+export function getAllProjects(): Project[] {
+  return [...getFeaturedProjects(), ...getOtherProjects()];
+}
+
+/** Next project in display order, wrapping around. Used by case study navigation. */
 export function getNextProject(slug: string): Project | undefined {
-  const featured = getFeaturedProjects();
-  const index = featured.findIndex((project) => project.slug === slug);
-  return index === -1 ? undefined : featured[(index + 1) % featured.length];
+  const all = getAllProjects();
+  const index = all.findIndex((project) => project.slug === slug);
+  return index === -1 ? undefined : all[(index + 1) % all.length];
 }
 
-/** Previous project in featured order, wrapping around. */
+/** Previous project in display order, wrapping around. */
 export function getPreviousProject(slug: string): Project | undefined {
-  const featured = getFeaturedProjects();
-  const index = featured.findIndex((project) => project.slug === slug);
-  return index === -1 ? undefined : featured[(index - 1 + featured.length) % featured.length];
+  const all = getAllProjects();
+  const index = all.findIndex((project) => project.slug === slug);
+  return index === -1 ? undefined : all[(index - 1 + all.length) % all.length];
 }
 
-/** 1-based position in featured order, for "01 / 03" labels. */
-export function getFeaturedIndex(slug: string): number {
-  return getFeaturedProjects().findIndex((project) => project.slug === slug) + 1;
+/** 1-based position in display order, for "01 / 03" labels. */
+export function getProjectIndex(slug: string): number {
+  return getAllProjects().findIndex((project) => project.slug === slug) + 1;
 }

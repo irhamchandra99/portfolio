@@ -12,11 +12,11 @@ import {
 } from "@/components/case-study/CaseStudySections";
 import { ProjectPager } from "@/components/case-study/ProjectPager";
 import {
-  getFeaturedIndex,
-  getFeaturedProjects,
+  getAllProjects,
   getNextProject,
   getPreviousProject,
   getProject,
+  getProjectIndex,
 } from "@/content/projects";
 import { site } from "@/content/site";
 
@@ -24,7 +24,7 @@ import { site } from "@/content/site";
 // notFound() below stays as the fallback for anything the proxy matcher misses.
 
 export function generateStaticParams() {
-  return getFeaturedProjects().map((project) => ({ slug: project.slug }));
+  return getAllProjects().map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
@@ -68,13 +68,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   if (!project) notFound();
 
   const study = project.caseStudy;
-  const total = getFeaturedProjects().length;
+  const total = getAllProjects().length;
   // Gallery is section 06 only when it renders; limits take the next number.
   const limitsIndex = study?.gallery?.length ? 7 : 6;
 
   return (
     <>
-      <CaseStudyHero project={project} index={getFeaturedIndex(slug)} total={total} />
+      <CaseStudyHero project={project} index={getProjectIndex(slug)} total={total} />
       {study && (
         <>
           <OverviewSection project={project} study={study} />

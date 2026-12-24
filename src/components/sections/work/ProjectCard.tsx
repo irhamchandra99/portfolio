@@ -32,7 +32,7 @@ const statusLabels: Record<ProjectStatus, string> = {
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-function ProjectVisual({ project }: { project: Project }) {
+function ProjectVisual({ project, sizes }: { project: Project; sizes: string }) {
   if (project.coverImage) {
     return (
       <div className="overflow-hidden rounded-2xl border border-line bg-black">
@@ -40,7 +40,7 @@ function ProjectVisual({ project }: { project: Project }) {
           src={project.coverImage.src}
           alt={project.coverImage.alt}
           placeholder="blur"
-          sizes="(min-width: 1024px) 44rem, (min-width: 640px) 90vw, 100vw"
+          sizes={sizes}
           className="aspect-[16/10] h-auto w-full object-cover object-top transition-transform duration-(--duration-transition) ease-out-expo group-hover/card:scale-[1.03]"
         />
       </div>
@@ -89,8 +89,19 @@ function ExternalLink({ href, label, project }: { href: string; label: string; p
   );
 }
 
-/** Featured project card. Server component; the magnetic CTA is the only client island. */
-export function ProjectCard({ project, index, total }: { project: Project; index: number; total: number }) {
+type ProjectCardProps = {
+  project: Project;
+  index: number;
+  total: number;
+  /** "feature": wide card of the homepage stack. "grid": always stacked, for /projects. */
+  layout?: "feature" | "grid";
+};
+
+/** Project card. Server component; the magnetic CTA is the only client island. */
+export function ProjectCard({ project, index, total, layout = "feature" }: ProjectCardProps) {
+  const grid = layout === "grid";
+  // The homepage card sits under the section's h2; on /projects it sits right under the h1.
+  const Heading = grid ? "h2" : "h3";
   const theme = themeBySlug[project.slug] ?? fallbackThemes[index % fallbackThemes.length];
   const titleId = `project-${project.slug}`;
   const meta = [
@@ -104,12 +115,13 @@ export function ProjectCard({ project, index, total }: { project: Project; index
       data-theme={theme}
       aria-labelledby={titleId}
       className={cn(
-        "group/card grid gap-8 border border-line bg-surface p-5 text-fg sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10",
+        "group/card border border-line bg-surface p-5 text-fg sm:p-8",
+        grid ? "flex h-full flex-col gap-6" : "grid gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-10 lg:p-10",
         "rounded-[1.75rem]",
         surfaces[theme],
       )}
     >
-      <div data-reveal="rise" className="flex min-w-0 flex-col gap-6 lg:col-span-5">
+      <div data-reveal="rise" className={cn("flex min-w-0 flex-col", grid ? "grow gap-6" : "gap-4 sm:gap-6 lg:col-span-5")}>
         <div className="flex items-center justify-between gap-4 border-b border-line pb-4 font-mono text-eyebrow uppercase">
           <span>
             {pad(index + 1)} <span className="text-fg-muted">/ {pad(total)}</span>
@@ -118,9 +130,9 @@ export function ProjectCard({ project, index, total }: { project: Project; index
         </div>
 
         <div className="flex flex-col gap-4">
-          <h3 id={titleId} className="text-h1 font-semibold">
+          <Heading id={titleId} className={cn("font-semibold", grid ? "text-h2" : "text-h1")}>
             {project.title}
-          </h3>
+          </Heading>
           {meta.length > 0 && (
             <p className="font-mono text-eyebrow text-fg-muted uppercase">{meta.join(" · ")}</p>
           )}
@@ -148,8 +160,15 @@ export function ProjectCard({ project, index, total }: { project: Project; index
         </div>
       </div>
 
-      <div data-reveal="rise" className="order-first min-w-0 lg:order-none lg:col-span-7 lg:self-center">
-        <ProjectVisual project={project} />
+      <div data-reveal="rise" className={cn("order-first min-w-0", !grid && "lg:order-none lg:col-span-7 lg:self-center")}>
+        <ProjectVisual
+          project={project}
+          sizes={
+            grid
+              ? "(min-width: 1280px) 36rem, (min-width: 768px) 50vw, 100vw"
+              : "(min-width: 1024px) 44rem, (min-width: 640px) 90vw, 100vw"
+          }
+        />
       </div>
     </article>
   );

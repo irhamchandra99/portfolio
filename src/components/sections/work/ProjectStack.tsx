@@ -7,7 +7,6 @@ import {
   useContext,
   useEffect,
   useRef,
-  useState,
   useSyncExternalStore,
   type FocusEvent,
   type RefObject,
@@ -16,59 +15,42 @@ import {
 import { cn } from "@/lib/cn";
 
 /** Keep in sync with the `stack` custom variant in globals.css. */
-const STACK_QUERY = "(min-width: 48rem) and (min-height: 45rem) and (prefers-reduced-motion: no-preference)";
+const STACK_QUERY = "(prefers-reduced-motion: no-preference)";
 
 /** Sticky top of card `index`: header height + STACK_TOP_REM + index × STACK_STEP_REM. */
 const STACK_TOP_REM = 1.5;
 const STACK_STEP_REM = 1.25;
-/** Space kept free below a stuck card (mobile browser bars, rounding). */
-const FIT_MARGIN_PX = 16;
-
-function toPx(value: string, rem: number) {
-  const number = parseFloat(value);
-  if (Number.isNaN(number)) return 0;
-  return value.trim().endsWith("rem") ? number * rem : number;
-}
+/** Space kept free below a stuck card that is taller than the space under the header. */
+const FIT_MARGIN_REM = 1;
 
 /**
- * True when every card that can be covered fits entirely in the viewport below its
- * sticky top. If not, the stack falls back to a plain list (data-stack="off"),
- * because a stuck card taller than the space left would hide its lower content,
- * including its links, until the next card covers it. The last card is never
- * covered, so its height does not matter.
+ * Sticky top for a card. A card that fits below the header sticks at its stepped offset.
+ * A taller card (phones, short laptops) sticks later, once its bottom edge is on screen,
+ * so its links are always reachable before the next card covers it. `svh` keeps the value
+ * stable while mobile browser bars collapse. Until `--card-height` is measured (or without
+ * JS) the fallback is so large that the card simply scrolls with the page.
  */
-function useCardsFit(ref: RefObject<HTMLOListElement | null>) {
-  const [fits, setFits] = useState(true);
+function stickyTop(index: number) {
+  const stepped = `calc(var(--header-height) + ${STACK_TOP_REM + index * STACK_STEP_REM}rem)`;
+  return `min(${stepped}, calc(100svh - var(--card-height, 100000px) - ${FIT_MARGIN_REM}rem))`;
+}
 
+/** Publishes each card's layout height as `--card-height` on its list item. */
+function useCardHeights(ref: RefObject<HTMLOListElement | null>) {
   useEffect(() => {
     const list = ref.current;
     if (!list) return;
 
-    const measure = () => {
-      const root = getComputedStyle(document.documentElement);
-      const rem = parseFloat(root.fontSize);
-      const header = toPx(root.getPropertyValue("--header-height"), rem);
-      const viewport = Math.min(window.innerHeight, document.documentElement.clientHeight);
-      const items = Array.from(list.children) as HTMLElement[];
-      const next = items.slice(0, -1).every((item, index) => {
-        const top = header + (STACK_TOP_REM + index * STACK_STEP_REM) * rem;
-        return top + item.offsetHeight <= viewport - FIT_MARGIN_PX;
-      });
-      setFits(next);
-    };
-
-    // Fires once on observe, then whenever card heights change (fonts, images, width).
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    // Height-only viewport changes do not resize the list.
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
+    // Fires once per card on observe, then whenever a height changes (fonts, images, width).
+    const observer = new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        const item = target as HTMLElement;
+        item.style.setProperty("--card-height", `${item.offsetHeight}px`);
+      }
+    });
+    for (const item of list.children) observer.observe(item);
+    return () => observer.disconnect();
   }, [ref]);
-
-  return fits;
 }
 
 type StackState = { progress: MotionValue<number>; total: number; enabled: boolean };
@@ -97,12 +79,13 @@ function useStackEnabled() {
  */
 export function ProjectStack({ total, className, children }: { total: number; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLOListElement>(null);
-  const fits = useCardsFit(ref);
-  const enabled = useStackEnabled() && fits;
+  useCardHeights(ref);
+  const enabled = useStackEnabled();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  // A focused link inside a card that a later card covers is scrolled back to the
-  // card's own flow position, where nothing overlaps it (WCAG 2.4.11).
+  // A focused link that is off screen, or covered by a later card, is brought to the point
+  // where its own card starts to stick: nothing overlaps it there (WCAG 2.4.11). The
+  // browser's own focus scroll centers the link, which can leave it under the next card.
   const onFocus = (event: FocusEvent<HTMLOListElement>) => {
     const list = ref.current;
     const target = event.target as HTMLElement;
@@ -112,7 +95,10 @@ export function ProjectStack({ total, className, children }: { total: number; cl
     const items = Array.from(list.children) as HTMLElement[];
     const index = items.indexOf(item);
     const next = items[index + 1];
-    if (!next || next.getBoundingClientRect().top >= target.getBoundingClientRect().bottom) return;
+    if (!next) return;
+    const { top, bottom } = target.getBoundingClientRect();
+    const onScreen = top >= 0 && bottom <= window.innerHeight;
+    if (onScreen && next.getBoundingClientRect().top >= bottom) return;
 
     let flowTop = list.getBoundingClientRect().top + window.scrollY;
     for (const previous of items.slice(0, index)) {
@@ -123,7 +109,7 @@ export function ProjectStack({ total, className, children }: { total: number; cl
 
   return (
     <StackContext.Provider value={{ progress: scrollYProgress, total, enabled }}>
-      <ol ref={ref} onFocus={onFocus} data-stack={fits ? undefined : "off"} className={className}>
+      <ol ref={ref} onFocus={onFocus} className={className}>
         {children}
       </ol>
     </StackContext.Provider>
@@ -146,7 +132,7 @@ export function StackItem({ index, className, children }: { index: number; class
   return (
     <li
       className={cn("stack:sticky", className)}
-      style={{ top: `calc(var(--header-height) + ${STACK_TOP_REM + index * STACK_STEP_REM}rem)` }}
+      style={{ top: stickyTop(index) }}
     >
       <m.div className="relative origin-top overflow-hidden rounded-[1.75rem]" style={{ scale }}>
         {children}
