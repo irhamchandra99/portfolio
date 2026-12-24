@@ -15,12 +15,21 @@ export const site = {
   copyrightYear: 2026,
   links: {
     github: "https://github.com/irhamchandra99",
+    instagram: "https://instagram.com/irhamchandra",
     // Unverified: add only when the owner supplies them.
     email: undefined as string | undefined,
     linkedin: undefined as string | undefined,
     resume: undefined as string | undefined,
   },
 } as const;
+
+/** International format, digits only, as wa.me expects. */
+const WHATSAPP_NUMBER = "6281391894598";
+
+/** wa.me link with a prefilled message. */
+export function whatsappLink(message = "Halo Irham, aku mau tanya soal web porto") {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 export const navigation: NavItem[] = [
   { label: "Work", href: "/#work" },

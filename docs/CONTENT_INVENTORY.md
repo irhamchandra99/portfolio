@@ -48,7 +48,7 @@ Published content lives in `src/content/profile.ts`.
 - **Owner brief (Phase 5 prompt):** IT student, Faculty of Engineering, Universitas Negeri Yogyakarta; interests in web development, blockchain, smart contract development; learning React and Next.js; team projects. Used as stated.
 - **Journey dates:** only from the owner account's own commits (GitHub API + full clones): coursework repo Jan–Feb 2026; NeuroCart 1–8 Mar 2026; Ternak Creator Jul–Aug 2026 (the repo has other contributors' commits Mar–Sep); three JavaScript exercise repos Aug–Nov 2026; Dead-Pool 24 Oct 2026. Enrolment year: unknown, not shown.
 - **Stack "used in projects":** technologies in the manifests of repositories the owner committed to, cross-checked with the file types those commits touched (tsx/ts, sol, py, sql, css). "Learning now" = owner brief. "Exploring" = themes evidenced by NeuroCart and Dead-Pool. "Coursework": Java, Jupyter notebooks (owner's coursework repos).
-- **Contact:** GitHub only (verified). Email, LinkedIn render automatically from `src/content/site.ts` once supplied.
+- **Contact:** GitHub (verified); WhatsApp and Instagram supplied by the owner on 2026-12-24. Email, LinkedIn render automatically from `src/content/site.ts` once supplied.
 - **Not used on purpose:** Bittensor TAO Ideathon, Base Hackathon, PAB INFINITE Top 10 / SIUNYA (names and years unconfirmed); repos `tera`, `iraterakaloka`, `omnioracle`, `AI-Agent-Marketplace`, `presentasi-*`, `Videography-Portofolio` (no owner decision).
 
 ## Open questions for Irham (Phase 5)
@@ -70,7 +70,7 @@ Published content lives in `src/content/profile.ts`.
 - Every open question from Phase 4 and Phase 5 above is still open. Nothing was filled in by assumption.
 
 ## Open questions for Irham (Phase 7)
-1. **Production domain.** Which domain will the site use? It must be set as `SITE_URL` (or the Vercel production domain) before launch; see `docs/DEPLOYMENT_CHECKLIST.md`.
+1. **Production domain.** Answered 2026-12-24: `https://portofolio.irhamchandra99.workers.dev`, set as `SITE_URL` in `.env.production`; see `docs/DEPLOYMENT_CHECKLIST.md`.
 2. **Hero line.** Keep "Software Engineering Enthusiast & Aspiring Web3 Developer.", or reword?
 3. **Public contact.** Still only GitHub (Phase 5 questions 1–2). A recruiter-facing portfolio usually needs at least one direct channel.
 

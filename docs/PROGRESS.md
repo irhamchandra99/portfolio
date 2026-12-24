@@ -533,3 +533,13 @@ Uncommitted, awaiting owner review.
 - **Data:** optional `filterCategory` on `Project` (omitted = "Other"); the displayed `category` labels are unchanged. Web3: NeuroCart, Dead-Pool, Tera. Web App: Ternak Creator. `getAllProjects()` (featured first) now drives static params, pager, numbering and sitemap, so a project without `featuredRank` also gets a complete case-study route.
 - **Checks:** lint 0 errors (4 warnings, all in `.github/modernize`, not part of this change), typecheck and build pass. Headless Chrome, production build: stack at 12 viewports plus reduced motion, all 10 card links reachable, no overflow; 6 routes × 5 widths, no console errors or broken images; all filters at 3 widths, including rapid clicks; keyboard at 5 viewports; axe-core 0 violations on `/` and `/projects`.
 - **Not tested:** real devices, Safari, Firefox, screen readers, Lighthouse.
+
+### Services page `/jasa` — 2026-12-24
+Not deployed.
+- **New route:** `src/app/jasa/page.tsx` with its own metadata and `opengraph-image.tsx`; sections in `src/components/sections/jasa/`. Indonesian copy, `lang="id"` on each section. Reuses `HeroStage`, `InViewReveal`, `SectionIntro`, `MagneticButton`, `Button`, `Tag` and the existing tokens. No dependency added.
+- **Content:** `src/content/jasa.ts` holds demo links, packages, steps and FAQ. An empty demo `href` shows "Segera"; both are empty today. Three packages: Basic Rp400.000, Standar Rp600.000 (labelled "Rekomendasiku", the owner's recommendation, not a sales claim), Pro Rp900.000. Stacked below 1024px, three columns from there.
+- **Production URL:** `.env.production` (committed, public value) sets `SITE_URL=https://portofolio.irhamchandra99.workers.dev`, so canonical, Open Graph and sitemap URLs are correct and `robots.txt` allows crawling. A `SITE_URL` in the host environment wins.
+- **WhatsApp:** number and `whatsappLink()` live in `src/content/site.ts`. Below 768px a fixed bar is always visible; a style scoped to the page reserves its height below the footer.
+- **Homepage:** WhatsApp and Instagram rows in Contact, nothing else. `/jasa` is in the sitemap but not linked from the homepage or navigation.
+- **Checks:** lint 0 errors (4 existing warnings in `.github/modernize`), typecheck and build pass. Headless Chrome on the production build at 320, 375, 768, 1024, 1440 and 375 with reduced motion: no overflow, no hidden content, no console errors, axe-core 0 violations; the bar does not cover the footer.
+- **Not tested:** real devices, Safari, Firefox, screen readers, Lighthouse, opening the chat in WhatsApp.

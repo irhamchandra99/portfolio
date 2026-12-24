@@ -3,19 +3,21 @@ import { Section } from "@/components/layout/Section";
 import { InViewReveal } from "@/components/motion/InViewReveal";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
-import { site } from "@/content/site";
+import { site, whatsappLink } from "@/content/site";
 import { SectionIntro } from "../SectionIntro";
 
 const githubHandle = site.links.github.replace(/^https:\/\/github\.com\//, "@");
 
 /**
- * 06 / Contact. Black closing section. Only verified channels render: GitHub today;
- * email and LinkedIn appear automatically once they are set in src/content/site.ts.
+ * 06 / Contact. Black closing section. Only verified channels render: GitHub,
+ * WhatsApp and Instagram today; email and LinkedIn appear automatically once they are set in src/content/site.ts.
  * No form (there is no backend).
  */
 export function Contact() {
-  const { email, linkedin } = site.links;
+  const { email, linkedin, instagram } = site.links;
   const extra = [
+    { label: "WhatsApp", value: "+62 813-9189-4598", href: whatsappLink(), external: true },
+    { label: "Instagram", value: instagram.replace(/^https:\/\/instagram\.com\//, "@"), href: instagram, external: true },
     email && { label: "Email", value: email, href: `mailto:${email}`, external: false },
     linkedin && { label: "LinkedIn", value: linkedin.replace(/^https?:\/\/(www\.)?/, ""), href: linkedin, external: true },
   ].filter((item): item is { label: string; value: string; href: string; external: boolean } => Boolean(item));

@@ -18,6 +18,8 @@ The site reads one setting at build time. It needs no secrets: there is no API k
 | `SITE_URL` | Yes, unless Vercel's production domain is the final domain | Full origin, e.g. `https://your-domain.tld` (no path; a trailing slash is ignored) | `metadataBase`, canonical URLs, Open Graph and Twitter URLs, `robots.txt`, `sitemap.xml`, JSON-LD |
 | `VERCEL_PROJECT_PRODUCTION_URL` | Set automatically by Vercel | The project's production domain | Fallback when `SITE_URL` is not set |
 
+`.env.production` sets `SITE_URL` to `https://portofolio.irhamchandra99.workers.dev` for every production build; a value set in the host environment overrides it.
+
 Resolution order lives in `src/content/site.ts`: `SITE_URL`, then `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3000`.
 
 **Safety default:** if neither variable is set, `robots.txt` returns `Disallow: /` so a build never gets indexed with localhost canonicals. A production build must therefore have one of the two variables set.
