@@ -537,7 +537,7 @@ Uncommitted, awaiting owner review.
 ### Services page `/jasa` — 2026-12-24
 Not deployed.
 - **New route:** `src/app/jasa/page.tsx` with its own metadata and `opengraph-image.tsx`; sections in `src/components/sections/jasa/`. Indonesian copy, `lang="id"` on each section. Reuses `HeroStage`, `InViewReveal`, `SectionIntro`, `MagneticButton`, `Button`, `Tag` and the existing tokens. No dependency added.
-- **Content:** `src/content/jasa.ts` holds demo links, packages, steps and FAQ. An empty demo `href` shows "Segera"; both are empty today. Three packages: Basic Rp400.000, Standar Rp600.000 (labelled "Rekomendasiku", the owner's recommendation, not a sales claim), Pro Rp900.000. Stacked below 1024px, three columns from there.
+- **Content:** `src/content/jasa.ts` holds demo links, packages, steps and FAQ. An empty demo `href` shows "Segera"; since 2026-12-25 both link to live demos (Yoan Avilla, Pandunata Ashidiqi) with real screenshots in `public/jasa/`. Three packages: Basic Rp400.000, Standar Rp600.000 (labelled "Rekomendasiku", the owner's recommendation, not a sales claim), Pro Rp900.000. Stacked below 1024px, three columns from there.
 - **Production URL:** `.env.production` (committed, public value) sets `SITE_URL=https://portofolio.irhamchandra99.workers.dev`, so canonical, Open Graph and sitemap URLs are correct and `robots.txt` allows crawling. A `SITE_URL` in the host environment wins.
 - **WhatsApp:** number and `whatsappLink()` live in `src/content/site.ts`. Below 768px a fixed bar is always visible; a style scoped to the page reserves its height below the footer.
 - **Homepage:** WhatsApp and Instagram rows in Contact, nothing else. `/jasa` is in the sitemap but not linked from the homepage or navigation.

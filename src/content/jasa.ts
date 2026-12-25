@@ -1,3 +1,6 @@
+import type { StaticImageData } from "next/image";
+import demoPandunata from "../../public/jasa/demo-pandunata.webp";
+import demoYoan from "../../public/jasa/demo-yoan.webp";
 import { whatsappLink } from "./site";
 
 /**
@@ -12,21 +15,25 @@ export type Demo = {
   kind: "photo" | "video";
   /** Full https URL of the live demo. Leave empty ("") to show "Segera". */
   href: string;
+  /** Screenshot of the live demo, 16:10. Without one the card shows an abstract sketch. */
+  image?: { src: StaticImageData; alt: string };
 };
 
 /** Edit the demo links here. */
 export const demos: Demo[] = [
   {
     title: "Demo Fotografer",
-    description: "Galeri foto, daftar harga, dan tombol chat dalam satu link.",
+    description: "Yoan Avilla, street photographer fiktif. Pita foto yang berputar saat di-scroll, galeri, dan daftar harga.",
     kind: "photo",
-    href: "",
+    href: "https://yoan-avilla.irhamchandra99.workers.dev",
+    image: { src: demoYoan, alt: "Web demo Yoan Avilla: judul besar dan pita foto hitam putih Yogyakarta di latar merah" },
   },
   {
     title: "Demo Videografer",
-    description: "Video pilihan, daftar harga, dan tombol chat dalam satu link.",
+    description: "Pandunata Ashidiqi, videografer fiktif. Sosok besar di pembuka, barisan karya, dan daftar harga.",
     kind: "video",
-    href: "",
+    href: "https://pandunata-ashidiqi.irhamchandra99.workers.dev",
+    image: { src: demoPandunata, alt: "Web demo Pandunata Ashidiqi: nama besar warna oranye di atas foto videografer dengan kameranya" },
   },
 ];
 

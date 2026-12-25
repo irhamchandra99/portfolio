@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { InViewReveal } from "@/components/motion/InViewReveal";
@@ -48,7 +49,7 @@ export function DemoSection() {
             label="Contoh"
             words="Contoh"
             accent={{ text: "web.", className: "text-lime" }}
-            aside="Biar kamu kebayang hasilnya kayak apa."
+            aside="Biar kamu kebayang hasilnya kayak apa. Animasi pembuka kayak di dua contoh ini ada di paket Pro."
           />
         </InViewReveal>
         <InViewReveal amount={0.1}>
@@ -63,7 +64,27 @@ export function DemoSection() {
                   demo.kind === "photo" ? "bg-surface" : "bg-black-raised",
                 )}
               >
-                <DemoSketch kind={demo.kind} />
+                {demo.image ? (
+                  // Same target as the button below, so it stays out of the tab order.
+                  <a
+                    href={demo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={-1}
+                    aria-hidden
+                    className="group/demo block overflow-hidden rounded-xl"
+                  >
+                    <Image
+                      src={demo.image.src}
+                      alt={demo.image.alt}
+                      placeholder="blur"
+                      sizes="(min-width: 768px) 45vw, 90vw"
+                      className="aspect-[16/10] h-auto w-full object-cover transition-transform duration-(--duration-transition) ease-out-expo group-hover/demo:scale-[1.03]"
+                    />
+                  </a>
+                ) : (
+                  <DemoSketch kind={demo.kind} />
+                )}
                 <div className="flex flex-1 flex-col items-start gap-4">
                   <Tag className="text-fg">{demoLabel}</Tag>
                   <h3 className="text-h3 font-semibold">{demo.title}</h3>
