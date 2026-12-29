@@ -73,54 +73,62 @@ const packageLink = (name: string) => whatsappLink(`Halo Irham, aku mau tanya so
 
 export const packages: Package[] = [
   {
-    name: "Basic",
-    price: "Rp400.000",
-    summary: "Semua yang penting dalam satu halaman.",
+    name: "Starter",
+    price: "Rp399.000",
+    summary: "Semua yang penting untuk mulai tampil profesional.",
     features: [
-      "1 halaman",
-      "Sampai 12 karya",
-      "Desain dari template dengan warna pilihanmu",
+      "1 halaman website",
+      "Maksimal 8 karya portofolio",
+      "Profil dan informasi layanan",
+      "Galeri foto/video",
       "Tombol WhatsApp",
-      "Alamat web gratis",
+      "Desain responsif",
+      "Gratis subdomain",
       "Revisi 2x",
     ],
     theme: "white",
-    href: packageLink("Basic"),
+    href: packageLink("Starter"),
   },
   {
-    name: "Standar",
-    price: "Rp600.000",
-    summary: "Lebih banyak karya, dengan gaya kamu sendiri.",
-    label: "Rekomendasiku",
+    name: "Professional",
+    price: "Rp699.000",
+    summary: "Portofolio lebih lengkap dengan identitas visualmu sendiri.",
+    label: "Rekomendasi",
     features: [
-      "Sampai 3 halaman",
-      "Sampai 30 karya",
-      "Desain disesuaikan gayamu",
-      "Halaman paket harga",
+      "Maksimal 3 halaman website",
+      "Maksimal 20 karya portofolio",
+      "Desain menyesuaikan identitas brand",
+      "Halaman About",
+      "Halaman layanan dan harga",
+      "Galeri foto/video",
       "Tombol WhatsApp",
-      "Alamat web gratis",
+      "SEO dasar",
+      "Gratis subdomain",
       "Revisi 2x",
     ],
     theme: "blue",
-    href: packageLink("Standar"),
+    href: packageLink("Professional"),
   },
   {
-    name: "Pro",
-    price: "Rp900.000",
-    summary: "Paling lengkap, dengan alamat web sendiri.",
+    name: "Signature",
+    price: "Rp1.099.000",
+    summary: "Website eksklusif dengan desain dan interaksi lebih personal.",
     features: [
-      "Sampai 5 halaman",
-      "Sampai 60 karya",
+      "Maksimal 5 halaman website",
+      "Maksimal 40 karya portofolio",
       "Desain custom",
-      "Animasi pembuka",
+      "Galeri foto/video",
+      "Halaman About, Services, dan Contact",
       "Tombol WhatsApp",
-      "Domain .com 1 tahun",
+      "SEO dasar",
+      "Bantuan konfigurasi domain custom",
       "Revisi 3x",
     ],
     theme: "dark",
-    href: packageLink("Pro"),
+    href: packageLink("Signature"),
   },
 ];
+
 
 export const steps = [
   { title: "Chat", body: "Ceritain kebutuhanmu dan pilih paketnya." },
@@ -133,20 +141,63 @@ export const steps = [
 
 export const faqs = [
   {
-    question: "Domain itu apa, dan ada biaya perpanjangannya?",
+    question: "Apa perbedaan setiap paket?",
     answer:
-      "Domain itu alamat web kamu, misalnya yang berakhiran .com. Di paket Pro, tahun pertama sudah termasuk. Mulai tahun kedua, biaya perpanjangannya kamu yang tanggung. Basic dan Standar bisa tambah domain sendiri, biayanya sesuai harga domain.",
+      "Setiap paket memiliki perbedaan pada jumlah halaman, kapasitas karya, dan tingkat kustomisasi desain. Starter mendapatkan 1 halaman dengan maksimal 8 karya, Professional mendapatkan maksimal 3 halaman dengan 20 karya, sedangkan Signature mendapatkan maksimal 5 halaman dengan 40 karya.",
   },
   {
-    question: "Domainnya atas nama siapa?",
-    answer: "Atas nama kamu. Jadi alamat web itu memang punyamu.",
+    question: "Apa saja yang termasuk dalam satu halaman website?",
+    answer:
+      "Halaman website dapat berisi beberapa bagian seperti Home, About, Portfolio, Services, dan Contact. Jumlah halaman dihitung berdasarkan halaman yang memiliki URL tersendiri, bukan berdasarkan jumlah bagian di dalamnya.",
   },
   {
-    question: "Kalau ada yang error gimana?",
-    answer: "Perbaikan bug gratis 30 hari sejak web kamu online.",
+    question: "Apakah saya bisa memilih desain website sendiri?",
+    answer:
+      "Bisa. Desain akan disesuaikan dengan karakter dan kebutuhan brand kamu. Tingkat kustomisasi desain mengikuti paket yang dipilih.",
   },
   {
-    question: "Videoku ditaruh di mana?",
-    answer: "Videonya kamu upload ke YouTube atau Vimeo, lalu aku tampilkan di web kamu.",
+    question: "Apa yang dimaksud dengan maksimal jumlah karya?",
+    answer:
+      "Jumlah karya merupakan total foto atau video yang dapat ditampilkan di gallery website. Starter maksimal 8 karya, Professional 20 karya, dan Signature 40 karya. Satu karya dihitung sebagai satu item gallery.",
+  },
+  {
+    question: "Apakah harga sudah termasuk domain dan hosting?",
+    answer:
+      "Semua paket mendapatkan alamat website melalui subdomain gratis. Jika ingin menggunakan domain pribadi seperti namakamu.com, biaya pembelian dan perpanjangan domain ditanggung pelanggan. Paket Signature mendapatkan bantuan konfigurasi domain.",
+  },
+  {
+    question: "Domain website akan menjadi milik siapa?",
+    answer:
+      "Domain pribadi dapat didaftarkan atas nama pelanggan agar kepemilikannya berada di tangan kamu. Biaya pembelian dan perpanjangan domain menjadi tanggung jawab pelanggan.",
+  },
+  {
+    question: "Berapa lama proses pengerjaan website?",
+    answer:
+      "Estimasi pengerjaan sekitar 3–7 hari kerja setelah pembayaran DP diterima dan seluruh materi yang dibutuhkan sudah lengkap. Waktu pengerjaan dapat menyesuaikan tingkat kompleksitas website.",
+  },
+  {
+    question: "Apa saja yang harus saya siapkan?",
+    answer:
+      "Kamu perlu menyiapkan foto atau video karya, nama brand, deskripsi profil, informasi layanan, kontak WhatsApp, serta logo atau referensi desain jika tersedia. Materi tersebut akan digunakan untuk membangun website portofoliomu.",
+  },
+  {
+    question: "Bagaimana sistem pembayaran dan revisinya?",
+    answer:
+      "Pembayaran dilakukan dengan DP 50% sebelum pengerjaan dimulai dan pelunasan 50% sebelum website dipublikasikan. Jumlah revisi mengikuti paket yang dipilih. Revisi berlaku untuk penyesuaian dalam lingkup pekerjaan yang sudah disepakati.",
+  },
+  {
+    question: "Apakah saya bisa mengubah isi website setelah selesai?",
+    answer:
+      "Untuk saat ini, perubahan konten setelah website selesai dapat diajukan melalui saya. Penambahan atau perubahan konten di luar kesepakatan awal dapat dikenakan biaya tambahan.",
+  },
+  {
+    question: "Bagaimana jika website mengalami error?",
+    answer:
+      "Tersedia garansi perbaikan bug selama 30 hari setelah website dipublikasikan. Garansi mencakup kesalahan teknis dari hasil pengerjaan, bukan penambahan fitur atau perubahan desain baru.",
+  },
+  {
+    question: "Bagaimana jika saya ingin menampilkan video?",
+    answer:
+      "Video dapat diunggah ke YouTube atau Vimeo, kemudian ditampilkan di website melalui embed. Dengan begitu, kamu tidak perlu mengunggah file video langsung ke hosting website.",
   },
 ];
