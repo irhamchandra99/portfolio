@@ -1,8 +1,8 @@
 "use client";
 
-import { useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion, useScroll, useTransform, type MotionStyle, type MotionValue } from "motion/react";
 import * as m from "motion/react-m";
-import { createContext, useContext, useEffect, useRef, type ComponentPropsWithoutRef } from "react";
+import { createContext, useContext, useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 const HeroScrollContext = createContext<MotionValue<number> | null>(null);
 
@@ -56,6 +56,35 @@ export function ParallaxLayer({ distance, fadeTo = 1, fadeEnd = 1, style, ...pro
   return <m.div style={{ ...style, y, opacity }} {...(props as ComponentPropsWithoutRef<typeof m.div>)} />;
 }
 
+/** Scroll range over which the curtain rises from the hero's bottom edge to its top. */
+const CURTAIN_RANGE = [0.05, 0.75];
+
+/**
+ * Layer of the ID card. From 1024px it spans the hero and sits above the navbar, so the
+ * strap can hang from the top edge of the screen. That also puts it above the curtain,
+ * so it is clipped along the curtain's edge instead (`--id-clip`) and the hand-off to
+ * Work looks the same. Below 1024px it is a normal block under the headline.
+ */
+export function CardLayer({ distance, children }: { distance: number; children: ReactNode }) {
+  const progress = useContext(HeroScrollContext);
+  if (!progress) throw new Error("CardLayer must be rendered inside HeroStage");
+  const reduce = useReducedMotion();
+  const y = useTransform(progress, [0, 1], [0, reduce ? 0 : -distance]);
+  const risen = useTransform(progress, CURTAIN_RANGE, [0, reduce ? 0 : 1]);
+  const clip = useTransform(() =>
+    risen.get() > 0 ? `inset(-100vh -100vw calc(${risen.get() * 100}% + ${y.get()}px))` : "none",
+  );
+
+  return (
+    <m.div
+      className="pointer-events-none relative z-5 mx-auto mb-10 w-fit lg:absolute lg:inset-0 lg:z-60 lg:m-0 lg:w-auto lg:[clip-path:var(--id-clip)]"
+      style={{ y, "--id-clip": clip } as MotionStyle}
+    >
+      {children}
+    </m.div>
+  );
+}
+
 /**
  * Hero → Work dark curtain. A black layer grows up from the hero's bottom edge,
  * which meets the black Work section, so the dark region appears to rise faster
@@ -66,7 +95,7 @@ export function HeroCurtain() {
   const progress = useContext(HeroScrollContext);
   if (!progress) throw new Error("HeroCurtain must be rendered inside HeroStage");
   const reduce = useReducedMotion();
-  const scaleY = useTransform(progress, [0.05, 0.75], [0, reduce ? 0 : 1]);
+  const scaleY = useTransform(progress, CURTAIN_RANGE, [0, reduce ? 0 : 1]);
 
   return (
     <m.div

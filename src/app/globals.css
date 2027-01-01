@@ -277,73 +277,40 @@
 }
 
 /*
- * Hero ID card. The card drops in after the headline, the strap catches it, it swings
- * until calm, then sways slowly. Dragging and flipping are springs in IdCard.tsx on
- * inner elements, so they never compete with these transforms.
+ * Homepage hero with the ID card. From 1024px everything (navbar, hero, ticker) fits in
+ * 100svh: the headline and the card both shrink with the screen height. At 1520x735 the
+ * card is 270x454px. 4.975 is the width of the headline's longest line in em.
  */
-[data-hero-stage] {
-  --id-at: 0.9s;
-  --id-from: -7rem;
+[data-hero-home] {
+  --id-width: min(15rem, 62vw);
+  --id-strap: var(--id-strap-small);
 }
 
 @media (min-width: 64rem) {
-  [data-hero-stage] {
-    --id-at: 1.2s;
-    --id-from: -115%;
+  [data-hero-home] {
+    --hero-below: 25.5rem;
+    --text-hero: clamp(
+      3.25rem,
+      min(0.5rem + 12.5vw, 14.8vw - 1.6rem, 18svh, (100svh - var(--hero-below)) / 2.64),
+      13rem
+    );
+    --id-width: clamp(10.5rem, min(20.5vw, 46.2svh - 4.35rem), 20rem);
+    --id-strap: var(--id-strap-large);
+    /* Centre of the card: 72% of the screen, or midway between headline and right edge. */
+    --id-center: max(72vw, 50vw + 2.4875 * var(--text-hero));
+    --hero-left: calc(
+      var(--id-center) - var(--id-width) / 2 - max(0px, (100vw - 96rem) / 2) - 3rem - 2.5rem
+    );
   }
 }
 
-@keyframes id-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(var(--id-from));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
-  }
-  25% {
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(14px);
-    animation-timing-function: ease-out;
-  }
-  68% {
-    transform: translateY(-12px);
-    animation-timing-function: ease-in-out;
-  }
-  85% {
-    transform: translateY(4px);
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    opacity: 1;
-    transform: none;
+@media (min-width: 80rem) {
+  [data-hero-home] {
+    --hero-below: 21.5rem;
   }
 }
 
-@keyframes id-swing {
-  0% {
-    rotate: 0deg;
-  }
-  14% {
-    rotate: 5deg;
-  }
-  32% {
-    rotate: -3.6deg;
-  }
-  50% {
-    rotate: 2.4deg;
-  }
-  67% {
-    rotate: -1.4deg;
-  }
-  84% {
-    rotate: 0.6deg;
-  }
-  100% {
-    rotate: 0deg;
-  }
-}
-
+/* Idle sway. Runs only while the physics in IdCard.tsx is asleep (`data-idle`). */
 @keyframes id-sway {
   0%,
   50%,
@@ -358,19 +325,14 @@
   }
 }
 
-.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="id-drop"] {
-  animation: id-drop 1.1s var(--id-at) both;
+/* Hidden until the physics starts the drop, after the headline. */
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="id-card"] {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-id-swing] {
+  [data-id-swing][data-idle] {
     animation: id-sway 7s ease-in-out infinite;
-  }
-
-  .motion-ok [data-hero-stage]:not([data-reveal-done]) [data-id-swing] {
-    animation:
-      id-swing 3.6s ease-in-out calc(var(--id-at) + 0.5s),
-      id-sway 7s ease-in-out calc(var(--id-at) + 4.1s) infinite;
   }
 }
 

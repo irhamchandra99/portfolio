@@ -4,9 +4,10 @@ import { MagneticButton } from "@/components/motion/MagneticButton";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
-import { HeroCurtain, HeroStage, ParallaxLayer } from "./HeroStage";
+import { CardLayer, HeroCurtain, HeroStage, ParallaxLayer } from "./HeroStage";
 import { HeroMarquee } from "./HeroMarquee";
 import { IdCard } from "./IdCard";
+import { LANYARD } from "./lanyard";
 
 /**
  * Typography-dominant hero. Fully server-rendered: every word is in the HTML and
@@ -53,11 +54,19 @@ export function Hero() {
   return (
     <HeroStage
       data-theme="canvas"
+      data-hero-home
       aria-labelledby="hero-title"
+      // Sizes and position of the ID card are derived from these in globals.css.
+      style={
+        {
+          "--id-strap-small": LANYARD.strapLength.small,
+          "--id-strap-large": LANYARD.strapLength.large,
+        } as CSSProperties
+      }
       className="relative flex min-h-[calc(100svh-var(--header-height))] flex-col overflow-x-clip bg-surface text-fg"
     >
-      <Container size="wide" className="flex flex-1 flex-col pt-6 pb-8 sm:pt-10 sm:pb-10">
-        <div className="flex items-center justify-between gap-4 border-b border-line pb-4 font-mono text-eyebrow text-fg-muted uppercase">
+      <Container size="wide" className="flex flex-1 flex-col pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-5 lg:pb-3">
+        <div className="flex items-center justify-between gap-4 border-b border-line pb-4 font-mono lg:pb-3 text-eyebrow text-fg-muted uppercase">
           <p data-reveal="eyebrow" className="flex items-center gap-2.5">
             <span aria-hidden className="size-1.5 rounded-full bg-blue" />
             Developer based in Yogyakarta
@@ -67,12 +76,8 @@ export function Hero() {
           </p>
         </div>
 
-        <ParallaxLayer distance={140} fadeTo={0.2} className="flex flex-1 items-center py-10 lg:py-12">
-          {/* From 1024px the 14.8vw term trims the headline just enough to clear the ID card. */}
-          <h1
-            id="hero-title"
-            className="w-full text-hero font-semibold uppercase lg:[--text-hero:clamp(3.25rem,min(0.5rem+12.5vw,14.8vw-1.6rem,18svh),13rem)]"
-          >
+        <ParallaxLayer distance={140} fadeTo={0.2} className="flex flex-1 items-center py-10 lg:py-[clamp(0.5rem,2svh,3rem)]">
+          <h1 id="hero-title" className="w-full text-hero font-semibold uppercase">
             <Line words={["Building"]} start={0} />
             <Line words={["For", "the"]} start={1} className="md:pl-[1.15em]" />
             <span className="block md:flex md:items-end md:gap-[0.3em]">
@@ -90,36 +95,31 @@ export function Hero() {
           </h1>
         </ParallaxLayer>
 
-        {/* Under the headline on small screens; from 1024px it hangs from the navbar on the right. */}
-        <ParallaxLayer
-          distance={60}
-          className="relative z-5 mx-auto mb-10 lg:absolute lg:top-0 lg:right-[calc(max(0px,(100%-96rem)/2)+3.5rem)] lg:mb-0"
-        >
+        {/* Under the headline on small screens; from 1024px it hangs from the top of the screen. */}
+        <CardLayer distance={60}>
           <IdCard />
-        </ParallaxLayer>
+        </CardLayer>
 
-        <ParallaxLayer
-          distance={60}
-          fadeTo={0.1}
-          fadeEnd={0.9}
-          className="grid gap-8 border-t border-line pt-6 md:grid-cols-12 md:items-end md:gap-6"
-        >
-          <p data-reveal="support" className="max-w-md text-lead text-fg-muted md:col-span-5">
-            Software Engineering Enthusiast &amp; Aspiring Web3 Developer.
-          </p>
+        <ParallaxLayer distance={60} fadeTo={0.1} fadeEnd={0.9} className="relative">
+          {/* From 1024px this block ends before the ID card, so the space under the card stays empty. */}
+          <div className="grid gap-8 border-t border-line pt-6 md:grid-cols-12 md:items-end md:gap-6 lg:flex lg:w-(--hero-left) lg:flex-col lg:items-start lg:gap-4 lg:pt-5 xl:flex-row xl:items-end xl:gap-8">
+            <p data-reveal="support" className="max-w-md text-lead text-fg-muted md:col-span-5">
+              Software Engineering Enthusiast &amp; Aspiring Web3 Developer.
+            </p>
 
-          <div className="flex flex-wrap items-center gap-3 md:col-span-6 md:col-start-7 md:justify-end lg:col-span-5 lg:col-start-7">
-            <div data-reveal="cta" style={{ "--i": 0 } as CSSProperties}>
-              <MagneticButton href="/#work" size="lg">
-                Explore Work
-                <ArrowIcon direction="down" />
-              </MagneticButton>
-            </div>
-            <div data-reveal="cta" style={{ "--i": 1 } as CSSProperties}>
-              <MagneticButton href={site.links.github} variant="secondary" size="lg">
-                GitHub
-                <ArrowIcon direction="up-right" />
-              </MagneticButton>
+            <div className="flex flex-wrap items-center gap-3 md:col-span-6 md:col-start-7 md:justify-end lg:shrink-0 lg:flex-nowrap">
+              <div data-reveal="cta" style={{ "--i": 0 } as CSSProperties}>
+                <MagneticButton href="/#work" size="lg">
+                  Explore Work
+                  <ArrowIcon direction="down" />
+                </MagneticButton>
+              </div>
+              <div data-reveal="cta" style={{ "--i": 1 } as CSSProperties}>
+                <MagneticButton href={site.links.github} variant="secondary" size="lg">
+                  GitHub
+                  <ArrowIcon direction="up-right" />
+                </MagneticButton>
+              </div>
             </div>
           </div>
 
@@ -127,7 +127,7 @@ export function Hero() {
           <div
             aria-hidden
             data-reveal="cue"
-            className="hidden items-center justify-end gap-3 font-mono text-eyebrow text-fg-muted uppercase lg:col-span-1 lg:flex"
+            className="absolute right-0 bottom-0 hidden items-center justify-end gap-3 font-mono text-eyebrow text-fg-muted uppercase lg:flex"
           >
             <span className="[writing-mode:vertical-rl]">Scroll</span>
             <span className="relative h-14 w-px overflow-hidden bg-line">
