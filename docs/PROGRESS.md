@@ -563,3 +563,11 @@ Branch `id-card`, committed, not pushed or deployed. Replaces the card layout, t
 - **Ticker:** -1.5 degrees, visible from first paint.
 - **Checks:** build, typecheck, ESLint on `src` pass. Headless Chrome, production build, 9 viewports: no overflow, ticker fully visible on laptops (bottom edge 4-5px above the fold), no console messages. Opening at 60fps (also with 4x CPU throttling); one 83ms frame in a cold browser. Strap stretch at most 6%. Drag up, down and sideways, throw, flip while swinging, resize, hidden tab, touch, keyboard, reduced motion, no JavaScript, and the Work transition exercised.
 - **Not tested:** real devices, Safari, Firefox, 144Hz screens, screen readers, Lighthouse, axe-core.
+
+### Hero frame and blue surround — 2027-01-01
+Branch `id-card`, committed, not pushed or deployed.
+- **Panel** (`[data-hero-panel]`): white, 1px line, radius 32px (20px below 768px), 24px from the screen sides (12px on phones), 12px under the navbar. Inner padding 40px (20px on phones); on short laptops only the top padding shrinks, to 16px at 650px height. The headline size changed only near 1024px (126px to 121px).
+- **Surround:** blue 8% tint plus 64px grid, and a 5% grid inside the panel that fades behind the headline. Both are CSS backgrounds scoped to `[data-hero-home]`, so no extra elements exist for assistive tech or the pointer, and `/jasa` is not affected.
+- **Layering:** the panel does not clip and is not positioned, so the card stays in front of it and uncut while falling, dragged or swinging. Only the ticker's wrapper clips, along the panel's bottom corners. The curtain still covers the full hero width.
+- **Checks:** build, typecheck, ESLint on `src` pass. Headless Chrome, 9 viewports: no overflow, panel and ticker above the fold on laptops, no console messages; drag over the panel edge, touch, and the Work transition and back exercised.
+- **Not tested:** real devices, Safari, Firefox, Lighthouse, axe-core.

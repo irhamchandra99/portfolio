@@ -282,6 +282,7 @@
  * card is 270x454px. 4.975 is the width of the headline's longest line in em.
  */
 [data-hero-home] {
+  --hero-radius: 1.25rem;
   --id-width: min(15rem, 62vw);
   --id-strap: var(--id-strap-small);
 }
@@ -289,17 +290,23 @@
 @media (min-width: 64rem) {
   [data-hero-home] {
     --hero-below: 25.5rem;
+    /* Left edge of the content: 24px panel margin + 40px padding, centred beyond 1920px. */
+    --hero-edge: max(4rem, (100vw - 117rem) / 2 + 2.5rem);
     --text-hero: clamp(
       3.25rem,
-      min(0.5rem + 12.5vw, 14.8vw - 1.6rem, 18svh, (100svh - var(--hero-below)) / 2.64),
+      min(0.5rem + 12.5vw, 14.8vw - 1.9rem, 18svh, (100svh - var(--hero-below)) / 2.64),
       13rem
     );
     --id-width: clamp(10.5rem, min(20.5vw, 46.2svh - 4.35rem), 20rem);
     --id-strap: var(--id-strap-large);
     /* Centre of the card: 72% of the screen, or midway between headline and right edge. */
-    --id-center: max(72vw, 50vw + 2.4875 * var(--text-hero));
+    --id-center: max(
+      72vw,
+      50vw + 2.4875 *
+        clamp(3.25rem, min(0.5rem + 12.5vw, 14.8vw - 1.6rem, 18svh, (100svh - var(--hero-below)) / 2.64), 13rem)
+    );
     --hero-left: calc(
-      var(--id-center) - var(--id-width) / 2 - max(0px, (100vw - 96rem) / 2) - 3rem - 2.5rem
+      var(--id-center) - var(--id-width) / 2 - var(--hero-edge) - 2.5rem
     );
   }
 }
@@ -307,6 +314,56 @@
 @media (min-width: 80rem) {
   [data-hero-home] {
     --hero-below: 21.5rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  [data-hero-home] {
+    --hero-radius: 2rem;
+  }
+}
+
+/*
+ * Blue tint and 64px grid around the panel, and a fainter grid inside it that fades out
+ * behind the headline. Plain backgrounds: nothing for assistive tech or the pointer to
+ * meet, and the navbar (opaque, outside the hero) stays clean.
+ */
+[data-hero-home] {
+  --grid: rgb(0 81 255 / 0.08);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(rgb(0 81 255 / 0.08), rgb(0 81 255 / 0.08));
+  background-size:
+    64px 64px,
+    64px 64px,
+    auto;
+}
+
+[data-hero-panel] {
+  --grid: rgb(0 81 255 / 0.05);
+  border: 1px solid var(--line);
+  border-radius: var(--hero-radius);
+  background-color: var(--color-white);
+  background-image:
+    radial-gradient(ellipse 110% 45% at 40% 22%, var(--color-white) 55%, rgb(255 255 255 / 0)),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    auto,
+    64px 64px,
+    64px 64px;
+  box-shadow:
+    0 1px 2px rgb(9 9 9 / 0.03),
+    0 12px 32px -16px rgb(9 9 9 / 0.1);
+}
+
+@media (min-width: 64rem) {
+  [data-hero-panel] {
+    background-image:
+      radial-gradient(ellipse 58% 62% at 26% 46%, var(--color-white) 55%, rgb(255 255 255 / 0)),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   }
 }
 

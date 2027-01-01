@@ -2,18 +2,19 @@
  * Lime ticker at the bottom of the hero. CSS keyframes only (globals.css,
  * `[data-marquee-track]`): the track holds 8 identical phrases and moves by exactly 2 of
  * them, so the loop has no jump and the other 6 always cover the screen.
- * The tilted band is wider than the page; the hero's `overflow-x-clip` cuts its ends.
- * The wrapper's vertical padding holds the rise of the tilt (sin 1.5deg = 2.6% of the
- * width), so the band never reaches the buttons above or the Work section below.
+ * The tilted band is wider than the page; the wrapper
+ * cuts its ends along the panel's rounded bottom corners.
+ * The wrapper's vertical padding holds the rise of the tilt (half of sin 1.5deg = 1.31%
+ * of the width on each side), so the band never reaches the buttons above or the Work section below.
  */
 const PHRASE = ["Irham Kadarusman", "Available for projects", "Web development", "Web3"];
 const COPIES = 8;
 
 export function HeroMarquee() {
   return (
-    <div className="relative pt-[1.4vw] pb-[calc(1.4vw+0.25rem)]">
+    <div className="relative overflow-clip rounded-b-[calc(var(--hero-radius)-1px)] py-[1.31%]">
       <p className="sr-only">{PHRASE.join(", ")}</p>
-      <div aria-hidden data-marquee className="-mx-[3%] -rotate-[1.5deg] overflow-hidden bg-lime py-2.5 text-black sm:py-3">
+      <div aria-hidden data-marquee className="-mx-[3%] -rotate-[1.5deg] overflow-hidden bg-lime py-2.5 text-black">
         <div data-marquee-track className="flex w-max">
           {Array.from({ length: COPIES }, (_, copy) => (
             <span
