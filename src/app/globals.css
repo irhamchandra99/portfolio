@@ -275,3 +275,124 @@
 .motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="cue"] {
   animation: hero-fade var(--duration-reveal) var(--ease-out-expo) var(--hero-at-cue) both;
 }
+
+/*
+ * Hero ID card. The card drops in after the headline, the strap catches it, it swings
+ * until calm, then sways slowly. Dragging and flipping are springs in IdCard.tsx on
+ * inner elements, so they never compete with these transforms.
+ */
+[data-hero-stage] {
+  --id-at: 0.9s;
+  --id-from: -7rem;
+}
+
+@media (min-width: 64rem) {
+  [data-hero-stage] {
+    --id-at: 1.2s;
+    --id-from: -115%;
+  }
+}
+
+@keyframes id-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--id-from));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(14px);
+    animation-timing-function: ease-out;
+  }
+  68% {
+    transform: translateY(-12px);
+    animation-timing-function: ease-in-out;
+  }
+  85% {
+    transform: translateY(4px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes id-swing {
+  0% {
+    rotate: 0deg;
+  }
+  14% {
+    rotate: 5deg;
+  }
+  32% {
+    rotate: -3.6deg;
+  }
+  50% {
+    rotate: 2.4deg;
+  }
+  67% {
+    rotate: -1.4deg;
+  }
+  84% {
+    rotate: 0.6deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes id-sway {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: 1.1deg;
+  }
+  75% {
+    rotate: -1.1deg;
+  }
+}
+
+.motion-ok [data-hero-stage]:not([data-reveal-done]) [data-reveal="id-drop"] {
+  animation: id-drop 1.1s var(--id-at) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-id-swing] {
+    animation: id-sway 7s ease-in-out infinite;
+  }
+
+  .motion-ok [data-hero-stage]:not([data-reveal-done]) [data-id-swing] {
+    animation:
+      id-swing 3.6s ease-in-out calc(var(--id-at) + 0.5s),
+      id-sway 7s ease-in-out calc(var(--id-at) + 4.1s) infinite;
+  }
+}
+
+/* Hero ticker: moves by 2 of its 8 identical phrases, then repeats. */
+@keyframes hero-marquee {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-marquee-track] {
+    animation: hero-marquee 30s linear infinite;
+  }
+}
+
+@media (hover: hover) {
+  [data-marquee]:hover [data-marquee-track] {
+    animation-play-state: paused;
+  }
+}
+
+[data-hero-stage][data-offscreen] :is([data-id-swing], [data-marquee-track]) {
+  animation-play-state: paused !important;
+}

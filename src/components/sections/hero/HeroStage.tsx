@@ -2,7 +2,7 @@
 
 import { useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import * as m from "motion/react-m";
-import { createContext, useContext, useRef, type ComponentPropsWithoutRef } from "react";
+import { createContext, useContext, useEffect, useRef, type ComponentPropsWithoutRef } from "react";
 
 const HeroScrollContext = createContext<MotionValue<number> | null>(null);
 
@@ -15,6 +15,17 @@ const HeroScrollContext = createContext<MotionValue<number> | null>(null);
 export function HeroStage({ children, ...props }: ComponentPropsWithoutRef<"section">) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+
+  // globals.css pauses the hero's looping animations while this attribute is present.
+  useEffect(() => {
+    const stage = ref.current;
+    if (!stage) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      stage.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <HeroScrollContext.Provider value={scrollYProgress}>

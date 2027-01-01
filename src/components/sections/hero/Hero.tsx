@@ -5,6 +5,8 @@ import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { HeroCurtain, HeroStage, ParallaxLayer } from "./HeroStage";
+import { HeroMarquee } from "./HeroMarquee";
+import { IdCard } from "./IdCard";
 
 /**
  * Typography-dominant hero. Fully server-rendered: every word is in the HTML and
@@ -66,7 +68,11 @@ export function Hero() {
         </div>
 
         <ParallaxLayer distance={140} fadeTo={0.2} className="flex flex-1 items-center py-10 lg:py-12">
-          <h1 id="hero-title" className="w-full text-hero font-semibold uppercase">
+          {/* From 1024px the 14.8vw term trims the headline just enough to clear the ID card. */}
+          <h1
+            id="hero-title"
+            className="w-full text-hero font-semibold uppercase lg:[--text-hero:clamp(3.25rem,min(0.5rem+12.5vw,14.8vw-1.6rem,18svh),13rem)]"
+          >
             <Line words={["Building"]} start={0} />
             <Line words={["For", "the"]} start={1} className="md:pl-[1.15em]" />
             <span className="block md:flex md:items-end md:gap-[0.3em]">
@@ -82,6 +88,14 @@ export function Hero() {
               </span>
             </span>
           </h1>
+        </ParallaxLayer>
+
+        {/* Under the headline on small screens; from 1024px it hangs from the navbar on the right. */}
+        <ParallaxLayer
+          distance={60}
+          className="relative z-5 mx-auto mb-10 lg:absolute lg:top-0 lg:right-[calc(max(0px,(100%-96rem)/2)+3.5rem)] lg:mb-0"
+        >
+          <IdCard />
         </ParallaxLayer>
 
         <ParallaxLayer
@@ -122,6 +136,7 @@ export function Hero() {
           </div>
         </ParallaxLayer>
       </Container>
+      <HeroMarquee />
       <HeroCurtain />
     </HeroStage>
   );

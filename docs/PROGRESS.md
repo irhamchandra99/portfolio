@@ -543,3 +543,13 @@ Not deployed.
 - **Homepage:** WhatsApp and Instagram rows in Contact, nothing else. `/jasa` is in the sitemap but not linked from the homepage or navigation.
 - **Checks:** lint 0 errors (4 existing warnings in `.github/modernize`), typecheck and build pass. Headless Chrome on the production build at 320, 375, 768, 1024, 1440 and 375 with reduced motion: no overflow, no hidden content, no console errors, axe-core 0 violations; the bar does not cover the footer.
 - **Not tested:** real devices, Safari, Firefox, screen readers, Lighthouse, opening the chat in WhatsApp.
+
+### Hero: ID card and ticker — 2027-01-01
+Branch `id-card`, committed, not pushed or deployed. Awaiting owner review.
+- **ID card** (`src/components/sections/hero/IdCard.tsx`): hangs from behind the navbar on the right from 1024px; below that it sits centred under the headline on a short strap. Front: portrait, name, decorative barcode. Back: study, location, GitHub / Instagram / WhatsApp from `src/content/site.ts`. Drop, swing and idle sway are CSS keyframes. Drag and flip are pointer events plus `useSpring`: the loaded `domAnimation` has no drag feature, and `domMax` was not added for it.
+- **Ticker** (`HeroMarquee.tsx`): CSS keyframes, 30s per loop, pauses on hover, read once by screen readers.
+- **Hero changes:** the headline is trimmed slightly only around 1024px (136px to 126px at 1024) so the card clears it. At 1024 the card is 216px wide, below the 260px target, because of the same space limit. `HeroStage` sets `data-offscreen` when the hero leaves the screen, which pauses both loops.
+- **Photo:** `public/profile/irham.jpg`, supplied by the owner (renamed from `.JPG`; the extension case matters on Linux hosts). No GPS tag in its EXIF data. Shown through `next/image`.
+- **Accessibility:** a labelled flip button appears on keyboard focus; the hidden face is `inert`. Reduced motion: no drag, instant flip, no ticker movement.
+- **Checks:** production build, ESLint on `src` and typecheck pass. `npm run lint` over the whole folder reports errors from generated `.open-next` output, which ESLint does not ignore; not changed here. Headless Chrome at 320, 375, 768, 1024, 1366, 1440 and 1920: no horizontal overflow, no overlap with headline or buttons, no console messages. Mouse drag, touch drag, tap, link click, vertical swipe over the card, keyboard, reduced motion, and scroll to Work and back all exercised.
+- **Not tested:** real devices, Safari, Firefox, screen readers, Lighthouse, axe-core.
