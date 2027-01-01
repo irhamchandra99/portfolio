@@ -425,7 +425,7 @@ function CardFront({ hidden }: { hidden: boolean }) {
             IK
           </span>
           <span className="font-mono text-[max(0.5rem,3.3cqw)] leading-tight tracking-tight whitespace-nowrap text-muted">
-            Developer ID / 2027
+            Developer ID / 2026
           </span>
         </div>
 
